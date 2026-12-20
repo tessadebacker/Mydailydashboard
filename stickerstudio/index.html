@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stickerstudio 26-27</title>
-<meta name="claude:search" content="Een app om eigen voetbalstickers te ontwerpen met een foto, naam, club, positie en rugnummer, en ze te bewaren in een eigen album. Je kunt zakjes openen met je eigen stickers en twee echte stickercollecties van 2026-2027 afvinken: de internationale FIFA 365 2027 met alle spelers en de Belgische Pro League. Donker stadionthema met grasgroen en goud, zoals een verzamelalbum.">
+<meta name="claude:search" content="Een app om eigen voetbalstickers te ontwerpen met een foto, naam, club, positie en rugnummer, en ze te bewaren in een eigen album. Je kunt zakjes openen met je eigen stickers en zakjes openen met echte spelers in een digitaal album, en twee echte stickercollecties van 2026-2027 afvinken: de internationale FIFA 365 2027 met alle spelers en de Belgische Pro League. Donker stadionthema met grasgroen en goud, zoals een verzamelalbum.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +104,19 @@ dialog::backdrop{background:rgb(5 10 20/.75)}
 dialog img{width:100%;border-radius:12px;display:block;margin:12px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--night);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+.wrap{grid-column:1/-1;justify-self:center;width:min(70vw,240px);aspect-ratio:5/7;border-radius:14px;border:0;cursor:pointer;position:relative;overflow:hidden;color:#1a1300;font:400 28px/1 Anton,sans-serif;background:linear-gradient(135deg,#ffc61a,#fff3b0 30%,#ffb300 50%,#fff3b0 70%,#e09a00);box-shadow:0 14px 30px rgb(0 0 0/.5);display:grid;place-items:center;text-align:center;padding:16px}
+.wrap::before,.wrap::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#c88a00 0 8px,transparent 8px 16px)}
+.wrap::before{top:0}.wrap::after{bottom:0}
+.wrap small{display:block;font:700 15px Barlow;margin-top:8px}
+.wrap:hover{transform:rotate(-2deg) scale(1.02)}
+.wrap.torn{animation:tear .5s forwards}
+@keyframes tear{0%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}100%{transform:translateY(-60%) scale(.6);opacity:0}}
+.badge{position:absolute;top:8px;right:8px;z-index:2;font:700 13px Barlow;padding:2px 9px;border-radius:99px;background:#39d47a;color:#06240f;box-shadow:0 3px 8px rgb(0 0 0/.4)}
+@media(max-width:600px){.badge{font-size:11px;top:auto;bottom:30%;right:4px;padding:1px 6px}}
+.badge.d{background:var(--gold);color:#1a1300}
+.big .card{cursor:zoom-in}
+.tile.miss{opacity:.55}.tile.miss span{font-weight:600}
+#cardDlg canvas{width:100%;border-radius:14px;display:block;margin:12px 0}
 h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}h3{font-size:24px;margin-top:8px}
 a{color:inherit}
 </style>
@@ -119,6 +132,7 @@ a{color:inherit}
   </div>
   <nav role="tablist">
     <button role="tab" id="t-studio" aria-selected="true" data-tab="studio">Ontwerpen</button>
+    <button role="tab" id="t-packs" aria-selected="false" data-tab="packs">Zakjes openen</button>
     <button role="tab" id="t-album" aria-selected="false" data-tab="album">Mijn album</button>
     <button role="tab" id="t-collectie" aria-selected="false" data-tab="collectie">Collecties 26-27</button>
   </nav>
@@ -185,6 +199,22 @@ a{color:inherit}
       <p class="hint" id="privacy">Je stickers en foto's zijn alleen voor jou zichtbaar.</p>
     </form>
   </div>
+</section>
+
+<!-- ECHTE ZAKJES -->
+<section id="packs" hidden>
+  <div class="pack big">
+    <div class="bar" style="margin:0">
+      <div><h2>Zakjes met echte spelers</h2><p class="hint" style="color:#b8c6dc">Elk zakje heeft 5 stickers uit FIFA 365 2027, met de echte spelers en nummers. Gouden en glimmende stickers zijn zeldzamer.</p></div>
+      <button class="btn" id="openReal" type="button">Zakje openen</button>
+    </div>
+    <div class="cards" id="realCards"><button class="wrap" type="button" id="wrapper">5 STICKERS<small>FIFA 365 2027 · tik om te openen</small></button></div>
+    <p class="hint" id="packMsg" style="color:#b8c6dc;margin:0"></p>
+  </div>
+  <div class="bar"><div><h2 id="virtTitle">Mijn digitale album</h2><p class="hint">Alle spelers die je uit je zakjes haalt. Tik op een speler om zijn sticker groot te zien.</p></div>
+    <select id="virtShow" aria-label="Toon" style="width:auto"><option value="all">Alles tonen</option><option value="have">Wat ik heb</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select></div>
+  <div class="prog"><div id="virtBar" style="width:0"></div></div>
+  <div id="virtList"></div>
 </section>
 
 <!-- ALBUM -->
@@ -256,6 +286,10 @@ a{color:inherit}
   <img id="dlgImg" alt="Jouw sticker">
   <button class="btn" type="button" id="dlgClose">Sluiten</button>
 </dialog>
+<dialog id="cardDlg">
+  <canvas id="bigCard" width="500" height="700"></canvas>
+  <button class="btn" type="button" id="cardClose">Sluiten</button>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -299,7 +333,7 @@ const timeout=(p,ms)=>Promise.race([p,sleep(ms).then(()=>null)]);
 /* ---------- opslag ---------- */
 const S={mode:'none',db:null,uid:null,assets:null,dl:null};
 let stickers=[];
-let track={f365:{},pl:{}};
+let track={f365:{},pl:{},virt:{}};
 let editing=null,photoData='',photoChanged=false;
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function setStatus(kind,txt){const s=$('status');s.className='status '+kind;s.lastElementChild.textContent=txt}
@@ -313,19 +347,19 @@ async function initStore(){
     S.db=db;S.uid=uid;S.mode='db';setStatus('ok','Opgeslagen in je account');
     let loaded=false;const tm=setTimeout(()=>{if(!loaded)setStatus('bad','Opslag reageert traag...')},10000);
     db.collection('data/users/'+uid).onSnapshot(snap=>{
-      const st=[],tr={f365:{},pl:{}};
+      const st=[],tr={f365:{},pl:{},virt:{}};
       for(const d of snap.docs){const v=d.data();if(v.kind==='sticker')st.push({...v,id:d.id});else if(v.kind==='track'&&tr[v.coll])tr[v.coll]={...v.have}}
       if(!snap.metadata.fromCache){loaded=true;clearTimeout(tm);setStatus('ok','Opgeslagen in je account')}
       stickers=st;
       for(const k in tr)if(!pendingTrack[k])track[k]=tr[k];
-      renderAlbum();paintTrack();if(!editing&&!$('stno').value)$('stno').value=nextNo();
+      renderAlbum();paintTrack();paintVirt();if(!editing&&!$('stno').value)$('stno').value=nextNo();
     },e=>{setStatus('bad','Opslag niet bereikbaar');console.warn(e)});
     return;
   }
   // geen account-opslag: probeer browser
-  if(LS.set('ss-test',1)){S.mode='local';stickers=LS.get('ss-stickers',[]);track=LS.get('ss-track',track);setStatus('ok','Bewaard in deze browser')}
+  if(LS.set('ss-test',1)){S.mode='local';stickers=LS.get('ss-stickers',[]);track={...track,...LS.get('ss-track',{})};setStatus('ok','Bewaard in deze browser')}
   else{S.mode='none';setStatus('bad','Opslaan niet mogelijk');$('warn').hidden=false}
-  renderAlbum();paintTrack();
+  renderAlbum();paintTrack();paintVirt();
 }
 
 function dataUrlToBlob(u){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.match(/:(.*?);/)[1]})}
@@ -415,7 +449,7 @@ async function draw(cv,d){
     x.fillStyle=c2;x.globalAlpha=.55;
     x.beginPath();x.arc(250,250,85,0,7);x.fill();
     x.beginPath();x.ellipse(250,520,170,170,0,Math.PI,0);x.fill();
-    x.globalAlpha=1;x.fillStyle=lum(c1)>.6?'#000':'#fff';x.font='700 22px Barlow';x.textAlign='center';x.textBaseline='middle';x.fillText('Kies een foto',250,300);
+    x.globalAlpha=1;if(!d.real){x.fillStyle=lum(c1)>.6?'#000':'#fff';x.font='700 22px Barlow';x.textAlign='center';x.textBaseline='middle';x.fillText('Kies een foto',250,300)}
   }
   x.restore();
   x.strokeStyle=c2;x.lineWidth=6;x.strokeRect(20,70,460,470);
@@ -431,10 +465,10 @@ async function draw(cv,d){
   x.fillStyle=c1;x.fillRect(0,540,500,8);
   const nc=lum(c2)>.6?'#0a1424':'#ffffff';
   x.fillStyle=nc;x.textAlign='left';
-  x.font='700 24px Barlow';fitText(x,(d.first||'Voornaam').toUpperCase(),24,578,380);
+  x.font='700 24px Barlow';fitText(x,(d.real?d.first:(d.first||'Voornaam')).toUpperCase(),24,578,380);
   x.font='52px Anton';fitText(x,(d.last||'Achternaam').toUpperCase(),24,622,452);
   const a=age(d.born);
-  const info=[d.pos,a!==''?a+' jaar':'',d.height?d.height+' cm':'',d.foot?'voet: '+d.foot.toLowerCase():''].filter(Boolean).join('  ·  ');
+  const info=d.info||[d.pos,a!==''?a+' jaar':'',d.height?d.height+' cm':'',d.foot?'voet: '+d.foot.toLowerCase():''].filter(Boolean).join('  ·  ');
   x.font='600 18px Barlow';x.globalAlpha=.85;fitText(x,info,24,668,380);x.globalAlpha=1;
   x.fillStyle=c1;x.beginPath();x.roundRect(410,650,70,36,10);x.fill();
   x.fillStyle=tc;x.font='26px Anton';x.textAlign='center';x.fillText(String(d.stno||'?'),445,669);
@@ -444,7 +478,7 @@ async function draw(cv,d){
     x.globalAlpha=.22;x.fillStyle=fg;x.fillRect(0,0,500,70);x.fillRect(0,540,500,160);
     x.globalAlpha=1;x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(5,5,490,690);
     x.fillStyle='#ffc61a';x.beginPath();x.roundRect(200,526,100,28,14);x.fill();
-    x.fillStyle='#1a1300';x.font='700 14px Barlow';x.textAlign='center';x.fillText('SPECIAL',250,541);
+    x.fillStyle='#1a1300';x.font='700 14px Barlow';x.textAlign='center';x.fillText(d.label||'SPECIAL',250,541);
   }
   x.restore();
 }
@@ -576,8 +610,56 @@ const label=()=>cur==='f365'?'FIFA 365 2027':'Pro League 2026-27';
 $('copyMiss').addEventListener('click',()=>{const t=track[cur],m=[];for(let i=1;i<=COLL[cur].total;i++)if(!t[i])m.push(i);copy(`${label()}, ik zoek nog: ${m.join(', ')}`,`${m.length} ontbrekende gekopieerd`)});
 $('copyDub').addEventListener('click',()=>{const t=track[cur];const m=Object.keys(t).filter(k=>t[k]>1).sort((a,b)=>a-b).map(k=>t[k]>2?`${k} (${t[k]-1}x)`:k);copy(`${label()}, om te ruilen: ${m.join(', ')||'nog geen'}`,'Dubbele gekopieerd')});
 
+/* ---------- zakjes met echte spelers ---------- */
+const POS={'The Walls':'Doelman','Reflex Kings':'Doelman','Enforcers':'Verdediger','Powerhouse':'Verdediger','Shot Callers':'Verdediger','Double Trouble':'Verdediger','Flying Full-Backs':'Verdediger','Playmakers':'Middenvelder','Shields':'Middenvelder','Full Throttle':'Middenvelder','Game Changers':'Middenvelder','Creators':'Middenvelder','Magicians':'Aanvaller','Laser Sharp':'Aanvaller','Showmen':'Aanvaller','Danger Zone':'Aanvaller','Perfect Ten':'Aanvaller','Poachers':'Aanvaller','Breakthrough':'Aanvaller','On Target':'Aanvaller','Goal Hunters':'Aanvaller','Wall of Legends':'Legende','Rookies':'Toptalent','Record Makers':'WK-record','Iconic Moments':'WK-moment'};
+const byNo={};for(const r of F365.r)byNo[r[0]]=r;
+function realCard(r){
+  const [n,name,team,si,typ]=r,sec=F365.s[si],p=name.split(' ');
+  const first=p.length>1?p[0]:'',last=p.length>1?p.slice(1).join(' '):name;
+  const own=!TEAMS[team];
+  return{real:true,first,last,club:own?'own':team,cname:own?(team||sec):'',c1:typ===1?'#b8860b':'#0a1424',c2:'#ffc61a',stno:n,shirt:'',special:typ>0,label:typ===1?'GOUD':'GLIM',bg:typ===1?'rays':typ===2?'stadium':'stripes',info:[POS[sec],sec].filter(Boolean).join('  ·  ')};
+}
+const W={0:1,1:.45,2:.35};let wsum=0;const cum=F365.r.map(r=>wsum+=W[r[4]]);
+function drawOne(){const x=Math.random()*wsum;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<x)lo=m+1;else hi=m}return F365.r[lo]}
+let opening=false;
+async function openReal(){
+  if(opening)return;opening=true;$('openReal').disabled=true;
+  const box=$('realCards'),w=$('wrapper');
+  if(w){w.classList.add('torn');await sleep(matchMedia('(prefers-reduced-motion:reduce)').matches?0:450)}
+  const pick=Array.from({length:5},drawOne),v=track.virt;let nw=0;
+  const marks=pick.map(r=>{const had=v[r[0]]||0;v[r[0]]=had+1;if(!had)nw++;return had?'d':'n'});
+  box.innerHTML=pick.map((r,i)=>`<div class="card flip${r[4]?' foil':''}" data-n="${r[0]}" style="animation-delay:${i*.3}s"><span class="badge ${marks[i]}">${marks[i]==='n'?'Nieuw!':'Dubbel'}</span><canvas width="300" height="420"></canvas></div>`).join('');
+  box.querySelectorAll('canvas').forEach((cv,i)=>draw(cv,realCard(pick[i])));
+  const gold=pick.filter(r=>r[4]).length;
+  $('packMsg').textContent=`${nw} nieuwe ${nw===1?'speler':'spelers'}${gold?`, en ${gold} ${gold===1?'zeldzame sticker':'zeldzame stickers'}!`:'.'}`;
+  if(S.mode==='none')$('warn').hidden=false;
+  saveTrack('virt');paintVirt();
+  $('openReal').textContent='Nog een zakje';$('openReal').disabled=false;opening=false;
+}
+$('openReal').addEventListener('click',openReal);
+$('realCards').addEventListener('click',e=>{if(e.target.closest('#wrapper'))return openReal();const c=e.target.closest('[data-n]');if(c)showBig(+c.dataset.n)});
+async function showBig(n){await draw($('bigCard'),realCard(byNo[n]));$('cardDlg').showModal()}
+$('cardClose').addEventListener('click',()=>$('cardDlg').close());
+{
+  const bySec=[];for(const r of F365.r)(bySec[r[3]]??=[]).push(r);
+  $('virtList').innerHTML=bySec.map((rows,si)=>`<div class="sec"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
+}
+function paintVirt(){
+  const v=track.virt,sh=$('virtShow').value;let have=0;
+  for(const b of $('virtList').querySelectorAll('[data-n]')){
+    const c=v[b.dataset.n]||0;if(c)have++;
+    b.classList.toggle('have',c===1);b.classList.toggle('dub',c>1);b.classList.toggle('miss',!c);
+    if(c>1)b.dataset.d='+'+(c-1);else delete b.dataset.d;
+    b.hidden=!(sh==='all'||(sh==='have'&&c)||(sh==='miss'&&!c)||(sh==='dub'&&c>1));
+  }
+  for(const s of $('virtList').children)s.hidden=!s.querySelector('[data-n]:not([hidden])');
+  $('virtBar').style.width=(have/496*100)+'%';$('virtTitle').textContent=`Mijn digitale album: ${have} van 496`;
+}
+$('virtShow').addEventListener('change',paintVirt);
+$('virtList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;if(track.virt[b.dataset.n])showBig(+b.dataset.n);else toast('Die speler heb je nog niet, open meer zakjes!')});
+
 /* ---------- tabs ---------- */
-const TABS=['studio','album','collectie'];
+const TABS=['studio','packs','album','collectie'];
 function show(t){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);$(b.dataset.tab).hidden=!on}if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 document.querySelector('nav').addEventListener('click',e=>{const t=e.target.dataset?.tab;if(t)show(t)});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t))show(t)});
@@ -588,7 +670,7 @@ function start(data){
   resetForm();
   if(data?.d){write({...data.d,stno:data.d.stno||undefined})}
   const t=location.hash.slice(1);if(TABS.includes(t))show(t);
-  setColl('f365');renderAlbum();refresh();
+  setColl('f365');paintVirt();renderAlbum();refresh();
   document.fonts?.load('34px Anton').then(()=>{refresh();albumKey='';renderAlbum()});
   initStore();
 }
