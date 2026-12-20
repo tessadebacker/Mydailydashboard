@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stickerstudio 26-27</title>
-<meta name="claude:search" content="Een app om eigen voetbalstickers te ontwerpen met een foto, naam, club, positie en rugnummer, en ze te bewaren in een eigen album. Je kunt zakjes openen met je eigen stickers en de voetbalstickercollectie van seizoen 2026-2027 afvinken. Donker stadionthema met grasgroen en goud, zoals een verzamelalbum.">
+<meta name="claude:search" content="Een app om eigen voetbalstickers te ontwerpen met een foto, naam, club, positie en rugnummer, en ze te bewaren in een eigen album. Je kunt zakjes openen met je eigen stickers en twee echte stickercollecties van 2026-2027 afvinken: de internationale FIFA 365 2027 met alle spelers en de Belgische Pro League. Donker stadionthema met grasgroen en goud, zoals een verzamelalbum.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,16 +12,20 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1,h2,h3,h4{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 header{background:var(--night);color:#fff;background-image:repeating-linear-gradient(90deg,#0e1d33 0 60px,#0a1424 60px 120px)}
 .top{max-width:1240px;margin:auto;padding:20px 16px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(32px,6vw,52px)}h1 span{color:var(--gold)}
 .sub{color:#b8c6dc;margin:4px 0 0;max-width:60ch}
+.status{font-size:14px;color:#b8c6dc;display:flex;align-items:center;gap:8px}
+.status i{width:10px;height:10px;border-radius:50%;background:#8899aa;flex:none}
+.status.ok i{background:#39d47a}.status.bad i{background:#ff6b5b}
 nav{max-width:1240px;margin:auto;padding:16px 16px 0;display:flex;gap:6px;overflow-x:auto}
 nav button{flex:none;border:0;border-radius:12px 12px 0 0;padding:12px 18px;font:700 16px Barlow,sans-serif;background:#1b2d4b;color:#dfe7f3;cursor:pointer;min-height:44px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 main{max-width:1240px;margin:auto;padding:24px 16px 60px}
-section[hidden]{display:none}
+section[hidden],[hidden]{display:none!important}
+.warn{background:#ffe9e5;color:#5a1208;border-radius:14px;padding:14px 16px;margin-bottom:18px;font-weight:600}
 .studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:820px){.studio{grid-template-columns:minmax(0,1fr)}}
 .stage{position:sticky;top:12px;background:var(--grass);background-image:repeating-linear-gradient(0deg,#1f9d55 0 40px,#1a8e4c 40px 80px);border-radius:20px;padding:24px;display:grid;place-items:center;gap:16px}
@@ -33,9 +37,10 @@ section[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.foil::after{animation:none;background-position:50% 0}.flip{animation:none!important}}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .btn{border:0;border-radius:12px;padding:12px 18px;font:700 16px Barlow,sans-serif;min-height:44px;cursor:pointer;background:var(--gold);color:#1a1300}
+.btn:disabled{opacity:.6;cursor:wait}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .btn.dark{background:var(--night);color:#fff}
-.btn:focus-visible,input:focus-visible,select:focus-visible,nav button:focus-visible,.num:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,nav button:focus-visible,.num:focus-visible,.tile:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 form{display:grid;gap:18px}
 fieldset{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0;background:var(--panel);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 legend{font:700 15px Barlow,sans-serif;padding:0 6px;color:var(--soft)}
@@ -54,34 +59,50 @@ input[type=color]{padding:4px;height:44px}
 .slot .card{width:100%}
 .slot .row{justify-content:start;gap:6px}
 .slot .btn{padding:8px 12px;font-size:14px}
-.empty{background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center}
+.empty{background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;grid-column:1/-1}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .pack{background:var(--night);color:#fff;border-radius:20px;padding:24px;margin-bottom:28px;display:grid;gap:18px}
 .pack .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 @media(max-width:600px){.pack .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .flip{animation:flip .6s both}
 @keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
-.tag{position:absolute;top:48%;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:15px!important;box-shadow:0 4px 10px rgb(0 0 0/.4);background:var(--gold);color:#1a1300;font:700 12px Barlow;padding:2px 8px;border-radius:99px;z-index:2}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 28px}
+.tag{position:absolute;top:48%;left:50%;transform:translateX(-50%) rotate(-8deg);box-shadow:0 4px 10px rgb(0 0 0/.4);background:var(--gold);color:#1a1300;font:700 15px Barlow;padding:2px 10px;border-radius:99px;z-index:2}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 24px}
 .fact{background:var(--panel);border-radius:14px;padding:16px;border:1px solid var(--line)}
 .fact b{display:block;font:400 40px/1 Anton,sans-serif;color:var(--grass)}
 .clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0 30px}
 .club{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-.club i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.2)}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.2)}
 .club small{display:block;color:var(--soft)}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .num{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:inherit;font:700 15px Barlow;cursor:pointer;position:relative}
-.num.have{background:var(--grass);color:#fff;border-color:var(--grass)}
-.num.dub{background:var(--gold);color:#1a1300;border-color:var(--gold)}
-.num.dub::after{content:attr(data-d);position:absolute;top:-6px;right:-4px;background:var(--night);color:#fff;border-radius:99px;font-size:11px;padding:0 5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0 24px}
+.tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font:15px/1.2 Barlow;cursor:pointer;position:relative;min-height:56px}
+.tile b{grid-row:span 2;font:400 22px Anton;min-width:2.2em;text-align:center}
+.tile span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{color:var(--soft);display:flex;align-items:center;gap:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile small i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0/.25)}
+.tile.t1{box-shadow:inset 0 0 0 2px #d4a017}.tile.t2{box-shadow:inset 0 0 0 2px #9b7bff}
+.have{background:var(--grass)!important;color:#fff!important;border-color:var(--grass)!important}
+.have small{color:#e5fff0!important}
+.dub{background:var(--gold)!important;color:#1a1300!important;border-color:var(--gold)!important}
+.dub small{color:#4a3a00!important}
+.dub::after{content:attr(data-d);position:absolute;top:-6px;right:-4px;background:var(--night);color:#fff;border-radius:99px;font:700 11px Barlow;padding:0 5px}
+h4{font-size:22px;margin-top:6px;display:flex;gap:10px;align-items:baseline}
+h4 small{font:600 14px Barlow;color:var(--soft)}
 .prog{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog div{height:100%;background:var(--grass)}
-.seg{display:inline-flex;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
 .seg button{border:0;background:transparent;color:inherit;font:700 15px Barlow;padding:10px 14px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.big button{font-size:16px;padding:12px 18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.tools input,.tools select{width:auto;flex:1 1 180px}
+.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}
+@media(max-width:900px){.sticky{position:static}}
 dialog{border:0;border-radius:20px;padding:20px;max-width:min(92vw,420px);background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:rgb(5 10 20/.75)}
 dialog img{width:100%;border-radius:12px;display:block;margin:12px 0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--night);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--night);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}h3{font-size:24px;margin-top:8px}
 a{color:inherit}
@@ -94,15 +115,18 @@ a{color:inherit}
       <h1>Sticker<span>studio</span> 26-27</h1>
       <p class="sub">Maak je eigen voetbalsticker van jezelf en je vrienden, plak ze in je album en hou je echte verzameling bij.</p>
     </div>
+    <div class="status" id="status"><i></i><span>Opslag laden...</span></div>
   </div>
   <nav role="tablist">
     <button role="tab" id="t-studio" aria-selected="true" data-tab="studio">Ontwerpen</button>
     <button role="tab" id="t-album" aria-selected="false" data-tab="album">Mijn album</button>
-    <button role="tab" id="t-collectie" aria-selected="false" data-tab="collectie">Collectie 26-27</button>
+    <button role="tab" id="t-collectie" aria-selected="false" data-tab="collectie">Collecties 26-27</button>
   </nav>
 </header>
 
 <main>
+<div class="warn" id="warn" hidden>Opslaan lukt niet in deze weergave. Open de app via de link op claude.ai terwijl je aangemeld bent, dan blijven je stickers bewaard.</div>
+
 <!-- ONTWERPEN -->
 <section id="studio">
   <div class="studio">
@@ -110,7 +134,7 @@ a{color:inherit}
       <div class="card" id="prevCard"><canvas id="prev" width="500" height="700"></canvas></div>
       <div class="row">
         <button class="btn" id="save" type="button">Plak in mijn album</button>
-        <button class="btn dark" id="export" type="button">Als foto bewaren</button>
+        <button class="btn dark" id="export" type="button">Bewaar als foto</button>
         <button class="btn ghost" id="reset" type="button" style="color:#fff">Nieuwe sticker</button>
       </div>
     </div>
@@ -146,8 +170,8 @@ a{color:inherit}
       </fieldset>
 
       <fieldset>
-        <legend>3. De club</legend>
-        <label class="full">Club
+        <legend>3. De club of het land</legend>
+        <label class="full">Ploeg
           <select id="club"></select>
         </label>
         <label>Eigen clubnaam<input id="cname" maxlength="22" placeholder="FC De Vrienden"></label>
@@ -158,7 +182,7 @@ a{color:inherit}
         </label>
         <label class="check full"><input type="checkbox" id="special"> Glimmende special (glitter)</label>
       </fieldset>
-      <p class="hint">Alles blijft alleen op dit toestel bewaard. Foto's worden niet doorgestuurd.</p>
+      <p class="hint" id="privacy">Je stickers en foto's zijn alleen voor jou zichtbaar.</p>
     </form>
   </div>
 </section>
@@ -176,38 +200,53 @@ a{color:inherit}
   <div class="album" id="albumGrid"></div>
 </section>
 
-<!-- COLLECTIE -->
+<!-- COLLECTIES -->
 <section id="collectie" hidden>
-  <h2>Panini x Pro League 2026-2027</h2>
-  <p class="hint">De officiële Belgische stickercollectie van dit seizoen, de 54ste editie. Te koop sinds 1 december 2026.</p>
-  <div class="facts">
-    <div class="fact"><b>525</b>stickers in het album</div>
-    <div class="fact"><b>118</b>specials, sommige met metallic effect</div>
-    <div class="fact"><b>3</b>competities: Jupiler Pro League, Challenger Pro League, Lotto Women's Pro League</div>
-    <div class="fact"><b>€1</b>per zakje van 5 stickers, album gratis</div>
+  <div class="seg big" role="group" aria-label="Kies collectie">
+    <button type="button" id="cF" aria-pressed="true">FIFA 365 2027 (internationaal)</button>
+    <button type="button" id="cP" aria-pressed="false">Pro League 2026-27 (België)</button>
   </div>
 
-  <h3>De 18 clubs van de Jupiler Pro League</h3>
-  <p class="hint">Elke club krijgt een dubbele pagina in het album, met de ploeg, clubinfo en spelers in de kijker. Stand na 19 december 2026.</p>
-  <div class="clubs" id="clubList"></div>
-
-  <h3>Mijn verzameling afvinken</h3>
-  <p class="hint">Tik op een nummer als je de sticker hebt. Zet de knop op "Dubbel" om dubbele stickers te tellen voor het ruilen.</p>
-  <div class="prog"><div id="progBar" style="width:0"></div></div>
-  <div class="bar">
-    <strong id="progTxt">0 van 525</strong>
-    <div class="seg" role="group" aria-label="Wat doet een tik">
-      <button type="button" id="mHave" aria-pressed="true">Heb ik</button>
-      <button type="button" id="mDub" aria-pressed="false">Dubbel</button>
-      <button type="button" id="mDel" aria-pressed="false">Wissen</button>
+  <div id="infoF">
+    <h2 style="margin-top:18px">FIFA 365 2027</h2>
+    <p class="hint">De internationale collectie met de grote clubs en landen. Voor het eerst staan de spelers niet per club, maar per positie en speelstijl (zoals The Walls, Playmakers en Goal Hunters).</p>
+    <div class="facts">
+      <div class="fact"><b>496</b>genummerde stickers</div>
+      <div class="fact"><b>20</b>clubs, zoals Real Madrid, Barcelona en Liverpool</div>
+      <div class="fact"><b>19</b>landen, ook België</div>
+      <div class="fact"><b>30</b>rubrieken, met gouden en glimmende stickers</div>
     </div>
-    <div class="row">
+  </div>
+  <div id="infoP" hidden>
+    <h2 style="margin-top:18px">Panini x Pro League 2026-2027</h2>
+    <p class="hint">De Belgische collectie (54ste editie), te koop sinds 1 december 2026. Panini heeft de lijst met spelernamen per nummer nog niet online gezet, daarom staan hier enkel de nummers.</p>
+    <div class="facts">
+      <div class="fact"><b>525</b>stickers in het album</div>
+      <div class="fact"><b>118</b>specials, sommige met metallic effect</div>
+      <div class="fact"><b>3</b>competities: Jupiler Pro League, Challenger Pro League, Lotto Women's Pro League</div>
+      <div class="fact"><b>18</b>clubs in de Jupiler Pro League</div>
+    </div>
+    <details><summary><strong>De 18 clubs (stand na 19 december 2026)</strong></summary><div class="clubs" id="clubList"></div></details>
+  </div>
+
+  <div class="sticky">
+    <div class="prog"><div id="progBar" style="width:0"></div></div>
+    <div class="tools">
+      <strong id="progTxt">0 van 496</strong>
+      <div class="seg" role="group" aria-label="Wat doet een tik">
+        <button type="button" id="mHave" aria-pressed="true">Heb ik</button>
+        <button type="button" id="mDub" aria-pressed="false">Dubbel +1</button>
+        <button type="button" id="mDel" aria-pressed="false">Wissen</button>
+      </div>
+      <input id="q" type="search" placeholder="Zoek speler, club of land" aria-label="Zoeken">
+      <select id="show" aria-label="Toon"><option value="all">Alles tonen</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select>
       <button class="btn ghost" type="button" id="copyMiss">Kopieer ontbrekende</button>
       <button class="btn ghost" type="button" id="copyDub">Kopieer dubbele</button>
     </div>
   </div>
-  <div class="nums" id="nums"></div>
-  <p class="hint" style="margin-top:18px">Panini heeft de volledige lijst met spelernamen per nummer nog niet online gezet, daarom staan hier de nummers 1 tot 525. Bronnen: <a href="https://www.proleague.be/nieuws/panini-is-terug-verzamel-vanaf-1-december-de-stickers">Pro League</a>, <a href="https://www.paninibelgium.com/shp_bel_nl/panini-stickers/sport/pro-league.html">Panini Belgium</a>, <a href="https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League">Wikipedia</a>.</p>
+  <div id="listF"></div>
+  <div id="listP" hidden><div class="nums" id="nums"></div></div>
+  <p class="hint" style="margin-top:18px">Bronnen: <a href="https://www.collexstash.com/en/collections/stickers/panini-fifa-365-2027">ColleX checklist FIFA 365 2027</a>, <a href="https://www.finalsticker.com/alben/fifa-365-2027">Finalsticker</a>, <a href="https://www.proleague.be/nieuws/panini-is-terug-verzamel-vanaf-1-december-de-stickers">Pro League</a>, <a href="https://www.paninibelgium.com/shp_bel_nl/panini-stickers/sport/pro-league.html">Panini Belgium</a>, <a href="https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League">Wikipedia</a>.</p>
 </section>
 </main>
 
@@ -221,67 +260,143 @@ a{color:inherit}
 
 <script>
 {
-const CLUBS=[
- ["Royale Union Saint-Gilloise","Union SG","#ffd400","#003da5",1,38],
- ["Club Brugge KV","Club Brugge","#0067b1","#111111",2,34],
- ["KAA Gent","AA Gent","#0c2c82","#ffffff",3,29],
- ["Royal Charleroi SC","Charleroi","#111111","#ffffff",4,29],
- ["RSC Anderlecht","Anderlecht","#4b2a85","#ffffff",5,29],
- ["KRC Genk","Genk","#003c8f","#ffffff",6,22],
- ["Standard Luik","Standard","#d3122a","#ffffff",7,21],
- ["SV Zulte Waregem","Zulte Waregem","#e30613","#009640",8,19],
- ["SK Beveren","Beveren","#ffe000","#00309a",9,18],
- ["Lommel SK","Lommel","#009a44","#ffffff",10,18],
- ["Oud-Heverlee Leuven","OH Leuven","#e2001a","#ffffff",11,16],
- ["Royal Antwerp FC","Antwerp","#d81e05","#ffffff",12,16],
- ["Cercle Brugge KSV","Cercle Brugge","#00843d","#111111",13,16],
- ["Sint-Truidense VV","STVV","#ffd100","#003da5",14,14],
- ["KVC Westerlo","Westerlo","#ffdd00","#1f3c88",15,14],
- ["KV Mechelen","KV Mechelen","#e30613","#ffd500",16,13],
- ["RAAL La Louvière","La Louvière","#00843d","#ffffff",17,12],
- ["KV Kortrijk","Kortrijk","#e30613","#ffffff",18,6]
-];
-const TOTAL=525;
+const F365={"s":["Intro","Golden Ballers","The Walls","Reflex Kings","Numb3ers","Enforcers","Powerhouse","Shot Callers","Double Trouble","Flying Full-Backs","Wall of Legends","Rookies","Playmakers","Shields","Full Throttle","Game Changers","Creators","Magicians","Football's Golden Elite","Laser Sharp","Showmen","Danger Zone","Perfect Ten","Poachers","Breakthrough","On Target","Goal Hunters","Record Makers","Iconic Moments","Showtime"],"r":[[1,"Intro","",0,2],[2,"Intro","",0,2],[3,"Thibaut Courtois","Belgium",1,1],[4,"Diogo Costa","FC Porto",1,1],[5,"William Saliba","France",1,1],[6,"Cubarsí","FC Barcelona",1,1],[7,"Bruno Guimarães","Brazil",1,1],[8,"Dominik Szoboszlai","Liverpool FC",1,1],[9,"Florian Wirtz","Germany",1,1],[10,"Jude Bellingham","Real Madrid C.F.",1,1],[11,"Lautaro Martínez","FC Internazionale Milano",1,1],[12,"Kylian Mbappé","France",1,1],[13,"Lamine Yamal","FC Barcelona",1,1],[14,"Harry Kane","England",1,1],[15,"Thibaut Courtois","Real Madrid C.F.",2,0],[16,"Gianluigi Donnarumma","Italy",2,0],[17,"Jan Oblak","Atlético de Madrid",2,0],[18,"Ørjan Nyland","Norway",2,0],[19,"Joan Garcia","FC Barcelona",2,0],[20,"Emiliano Martínez","Argentina",2,0],[21,"Noah Atubolu","Eintracht Frankfurt",2,0],[22,"Anatoliy Trubin","SL Benfica",2,0],[23,"Mike Penders","Belgium",2,0],[24,"The Walls","",2,1],[25,"Matěj Kovář","PSV Eindhoven",2,0],[26,"Alisson","Liverpool FC",2,0],[27,"Alex Meret","SSC Napoli",2,0],[28,"Senne Lammens","Belgium",2,0],[29,"Maduka Okoye","Nigeria",2,0],[30,"Bart Verbruggen","Netherlands",2,0],[31,"Peter Schmeichel","Denmark",2,0],[32,"Dida","Brazil",2,0],[33,"Mike Maignan","AC Milan",3,0],[34,"Diogo Costa","FC Porto",3,0],[35,"Ederson","Brazil",3,0],[36,"Mile Svilar","AS Roma",3,0],[37,"Josep Martínez","FC Internazionale Milano",3,0],[38,"Robin Risser","France",3,0],[39,"Guglielmo Vicario","Italy",3,0],[40,"Matvey Safonov","Paris Saint-Germain",3,0],[41,"Berke Özer","LOSC Lille",3,0],[42,"Reflex Kings","",3,1],[43,"Marc Ter Stegen","AFC Ajax",3,0],[44,"Yassine Bounou","Morocco",3,0],[45,"Jordan Pickford","England",3,0],[46,"Uğurcan Çakır","Türkiye",3,0],[47,"Lukáš Hrádecký","AS Monaco",3,0],[48,"Mads Hermansen","Denmark",3,0],[49,"Oliver Kahn","Germany",3,0],[50,"Fabien Barthez","France",3,0],[51,"Bart Verbruggen","Netherlands",4,2],[52,"Achraf Hakimi","Morocco",4,2],[53,"Piero Hincapié","Ecuador",4,2],[54,"Declan Rice","England",4,2],[55,"Casemiro","Brazil",4,2],[56,"Joshua Kimmich","Germany",4,2],[57,"Luis Díaz","Colombia",4,2],[58,"Youri Tielemans","Belgium",4,2],[59,"Julián Alvarez","Argentina",4,2],[60,"Martin Ødegaard","Norway",4,2],[61,"Kenan Yıldız","Türkiye",4,2],[62,"Victor Froholdt","Denmark",4,2],[63,"Riccardo Calafiori","Italy",4,2],[64,"Adrien Rabiot","France",4,2],[65,"João Neves","Portugal",4,2],[66,"Cristian Romero","Argentina",5,0],[67,"Willian Pacho","Paris Saint-Germain",5,0],[68,"Marc Guéhi","England",5,0],[69,"Dayot Upamecano","France",5,0],[70,"Jérémy Jacquet","Liverpool FC",5,0],[71,"Gonçalo Inácio","Sporting CP",5,0],[72,"Gianluca Mancini","AS Roma",5,0],[73,"Davinson Sánchez","Galatasaray A.S.",5,0],[74,"Nathan Ngoy","LOSC Lille",5,0],[75,"Enforcers","",5,1],[76,"Mario Gila","AC Milan",5,0],[77,"Trevoh Chalobah","Como 1907",5,0],[78,"Calvin Bassey","Nigeria",5,0],[79,"Micky van de Ven","Netherlands",5,0],[80,"Jakub Kiwior","FC Porto",5,0],[81,"Sadibou Sané","AS Monaco",5,0],[82,"Pepe","FC Porto",5,0],[83,"Fabio Cannavaro","Italy",5,0],[84,"Virgil van Dijk","Liverpool FC",6,0],[85,"Rúben Dias","Portugal",6,0],[86,"Gabriel","Brazil",6,0],[87,"Jacobo Ramón","Como 1907",6,0],[88,"Ibrahima Konaté","Real Madrid C.F.",6,0],[89,"Jarell Quansah","Bayer 04 Leverkusen",6,0],[90,"Amir Rrahmani","SSC Napoli",6,0],[91,"Illia Zabarnyi","Paris Saint-Germain",6,0],[92,"Manuel Akanji","FC Internazionale Milano",6,0],[93,"Powerhouse","",6,1],[94,"Robin Le Normand","Atlético de Madrid",6,0],[95,"Eric Dier","AS Monaco",6,0],[96,"Malick Thiaw","Germany",6,0],[97,"Ronald Araújo","Liverpool FC",6,0],[98,"Alexsandro","LOSC Lille",6,0],[99,"Moussa Niakhaté","Senegal",6,0],[100,"Alessandro Nesta","Italy",6,0],[101,"Marcel Desailly","France",6,0],[102,"William Saliba","France",7,0],[103,"Alessandro Bastoni","FC Internazionale Milano",7,0],[104,"Cubarsí","FC Barcelona",7,0],[105,"Marquinhos","Brazil",7,0],[106,"Dean Huijsen","Real Madrid C.F.",7,0],[107,"Nico Schlotterbeck","Germany",7,0],[108,"Tomás Araújo","SL Benfica",7,0],[109,"Piero Hincapié","Ecuador",7,0],[110,"John Stones","FC Internazionale Milano",7,0],[111,"Shot Callers","",7,1],[112,"Nathan Aké","Netherlands",7,0],[113,"Renato Veiga","Portugal",7,0],[114,"Lisandro Martínez","Argentina",7,0],[115,"Dávid Hancko","Atlético de Madrid",7,0],[116,"Riccardo Calafiori","Italy",7,0],[117,"Jhon Lucumí","Colombia",7,0],[118,"Fernando Hierro","Real Madrid C.F.",7,0],[119,"Laurent Blanc","FC Internazionale Milano",7,0],[120,"Nuno Mendes","Portugal",8,0],[121,"Federico Dimarco","FC Internazionale Milano",8,0],[122,"Jules Koundé","France",8,0],[123,"Jurriën Timber","Netherlands",8,0],[124,"Marcos Llorente","Atlético de Madrid",8,0],[125,"Marc Cucurella","Real Madrid C.F.",8,0],[126,"Marc Pubill","Atlético de Madrid",8,0],[127,"Giovanni Di Lorenzo","SSC Napoli",8,0],[128,"Milos Kerkez","Liverpool FC",8,0],[129,"Double Trouble","",8,1],[130,"Reece James","England",8,0],[131,"Zeki Çelik","Türkiye",8,0],[132,"David Raum","Germany",8,0],[133,"Djed Spence","FC Internazionale Milano",8,0],[134,"Caio Henrique","AFC Ajax",8,0],[135,"Daniel Svensson","Sweden",8,0],[136,"Paolo Maldini","AC Milan",8,0],[137,"Philipp Lahm","Germany",8,0],[138,"Achraf Hakimi","Morocco",9,0],[139,"Denzel Dumfries","Real Madrid C.F.",9,0],[140,"Wesley","AS Roma",9,0],[141,"Jeremie Frimpong","Liverpool FC",9,0],[142,"Yan Couto","Como 1907",9,0],[143,"Maxim De Cuyper","Belgium",9,0],[144,"Julian Ryerson","Norway",9,0],[145,"Roland Sallai","Galatasaray A.S.",9,0],[146,"Daniel Muñoz","Colombia",9,0],[147,"Flying Full-Backs","",9,1],[148,"Nico O'Reilly","England",9,0],[149,"Miguel Gutiérrez","Bayer 04 Leverkusen",9,0],[150,"Alejandro Grimaldo","Atlético de Madrid",9,0],[151,"Maxi Araújo","Sporting CP",9,0],[152,"Marco Palestra","Italy",9,0],[153,"Patrick Dorgu","Denmark",9,0],[154,"Cafu","AS Roma",9,0],[155,"Gianluca Zambrotta","Italy",9,0],[156,"Zico","Brazil",10,2],[157,"Paulo Roberto Falcão","AS Roma",10,2],[158,"Hugo Sánchez","Real Madrid C.F.",10,2],[159,"Edwin van der Sar","AFC Ajax",10,2],[160,"Lilian Thuram","France",10,2],[161,"Ruud Gullit","AC Milan",10,2],[162,"Alan Shearer","England",10,2],[163,"Javier Zanetti","FC Internazionale Milano",10,2],[164,"Zé Roberto","Bayer 04 Leverkusen",10,2],[165,"Rivaldo","FC Barcelona",10,2],[166,"Fernando Torres","Liverpool FC",10,2],[167,"Sergio Agüero","Atlético de Madrid",10,2],[168,"Marcelo","Brazil",10,2],[169,"Robin van Persie","Netherlands",10,2],[170,"Gareth Bale","Real Madrid C.F.",10,2],[171,"Geovany Quenda","Portugal",11,0],[172,"Renato Nhaga","Galatasaray A.S.",11,0],[173,"Xavi Espart","FC Barcelona",11,0],[174,"Noah Fernandez","PSV Eindhoven",11,0],[175,"Honest Ahanor","Italy",11,0],[176,"Jorthy Mokio","AFC Ajax",11,0],[177,"Nathan De Cat","Belgium",11,0],[178,"Samuele Inácio","Italy",11,2],[179,"Lennart Karl","Germany",11,2],[180,"Rio Ngumoha","Liverpool FC",11,0],[181,"Ibrahim Mbaye","Senegal",11,2],[182,"Abdellah Ouazane","AFC Ajax",11,0],[183,"Kennet Eichhorn","Bayer 04 Leverkusen",11,0],[184,"Jorge Domínguez","Atlético de Madrid",11,2],[185,"Giovanni Baroni","Argentina",11,0],[186,"Ayyoub Bouaddi","Morocco",12,0],[187,"Luka Modrić","AC Milan",12,0],[188,"Hakan Çalhanoğlu","Türkiye",12,0],[189,"Aleix García","Bayer 04 Leverkusen",12,0],[190,"Frenkie de Jong","Netherlands",12,0],[191,"Rodrigo","FC Barcelona",12,0],[192,"Vitinha","Paris Saint-Germain",12,0],[193,"Nabil Bentaleb","LOSC Lille",12,0],[194,"Lamine Camara","AS Monaco",12,0],[195,"Playmakers","",12,1],[196,"Stanislav Lobotka","SSC Napoli",12,0],[197,"Luis Milla","Como 1907",12,0],[198,"Yasin Ayari","Sweden",12,0],[199,"Morten Hjulmand","Atlético de Madrid",12,0],[200,"Felix Nmecha","Germany",12,0],[201,"Youri Tielemans","Belgium",12,0],[202,"Andrea Pirlo","Italy",12,0],[203,"Javier Mascherano","Liverpool FC",12,0],[204,"Ryan Gravenberch","Liverpool FC",13,0],[205,"Casemiro","Brazil",13,0],[206,"Angelo Stiller","Germany",13,0],[207,"Moisés Caicedo","Ecuador",13,0],[208,"Aurélien Tchouaméni","Real Madrid C.F.",13,0],[209,"Manu Koné","AS Roma",13,0],[210,"Sergi Altimira","Sporting CP",13,0],[211,"Sander Berge","Norway",13,0],[212,"Pierre-Emile Højbjerg","Denmark",13,0],[213,"Shields","",13,1],[214,"Raphael Onyedika","Eintracht Frankfurt",13,0],[215,"Wilfred Ndidi","Nigeria",13,0],[216,"Idrissa Gana Gueye","Senegal",13,0],[217,"Sofyan Amrabat","AFC Ajax",13,0],[218,"Richard Ríos","Colombia",13,0],[219,"Enzo Barrenechea","SL Benfica",13,0],[220,"Patrick Vieira","France",13,0],[221,"Claude Makélélé","Real Madrid C.F.",13,0],[222,"Federico Valverde","Real Madrid C.F.",14,0],[223,"Sandro Tonali","Italy",14,0],[224,"Declan Rice","England",14,0],[225,"Rodrigo De Paul","Argentina",14,0],[226,"Bruno Guimarães","Brazil",14,0],[227,"Nicolò Barella","FC Internazionale Milano",14,0],[228,"Warren Zaïre-Emery","Paris Saint-Germain",14,0],[229,"Gavi","FC Barcelona",14,0],[230,"Denis Zakaria","AS Monaco",14,0],[231,"Full Throttle","",14,1],[232,"Eduardo Camavinga","Real Madrid C.F.",14,0],[233,"Adrien Rabiot","France",14,0],[234,"Ngal'ayel Mukau","LOSC Lille",14,0],[235,"Enzo Fernández","Argentina",14,0],[236,"Kodai Sano","PSV Eindhoven",14,0],[237,"Elliot Anderson","England",14,0],[238,"Paul Scholes","England",14,0],[239,"Lothar Matthäus","FC Internazionale Milano",14,0],[240,"Fermín","FC Barcelona",15,0],[241,"Morgan Rogers","England",15,0],[242,"Scott McTominay","SSC Napoli",15,0],[243,"Tijjani Reijnders","Netherlands",15,0],[244,"João Neves","Portugal",15,0],[245,"Ismael Saibari","Morocco",15,0],[246,"Victor Froholdt","FC Porto",15,0],[247,"Flávio Gonçalves","Sporting CP",15,0],[248,"Curtis Jones","FC Internazionale Milano",15,0],[249,"Game Changers","",15,1],[250,"Hans Vanaken","Belgium",15,0],[251,"Guus Til","PSV Eindhoven",15,0],[252,"Piotr Zieliński","FC Internazionale Milano",15,0],[253,"Habib Diarra","Senegal",15,0],[254,"Farès Chaïbi","Eintracht Frankfurt",15,0],[255,"Benjamin Nygren","Sweden",15,0],[256,"Frank Lampard","England",15,0],[257,"Kaká","AC Milan",15,0],[258,"Pedri","FC Barcelona",16,0],[259,"Kevin De Bruyne","SSC Napoli",16,0],[260,"Martin Ødegaard","Norway",16,0],[261,"Bernardo Silva","Real Madrid C.F.",16,0],[262,"Fabián Ruiz","Paris Saint-Germain",16,0],[263,"Rodrigo Zalazar","Sporting CP",16,0],[264,"Alexis Mac Allister","Liverpool FC",16,0],[265,"Hákon Arnar Haraldsson","LOSC Lille",16,0],[266,"Paul Wanner","PSV Eindhoven",16,0],[267,"Creators","",16,1],[268,"Olmo","FC Barcelona",16,0],[269,"Julian Brandt","AFC Ajax",16,0],[270,"Ibrahim Maza","Bayer 04 Leverkusen",16,0],[271,"Aleksandr Golovin","AS Monaco",16,0],[272,"Malik Tillman","Bayer 04 Leverkusen",16,0],[273,"Nadiem Amiri","Germany",16,0],[274,"Andrés Iniesta","FC Barcelona",16,0],[275,"Zvonimir Boban","AC Milan",16,0],[276,"Jude Bellingham","Real Madrid C.F.",17,0],[277,"Jamal Musiala","Germany",17,0],[278,"Dominik Szoboszlai","Liverpool FC",17,0],[279,"Eberechi Eze","England",17,0],[280,"Florian Wirtz","Liverpool FC",17,0],[281,"Rayan Cherki","France",17,0],[282,"Xavi Simons","Netherlands",17,0],[283,"Kang-in Lee","Atlético de Madrid",17,0],[284,"Oscar Gloukh","AFC Ajax",17,0],[285,"Magicians","",17,1],[286,"Azzedine Ounahi","Morocco",17,0],[287,"Bruno Fernandes","Portugal",17,0],[288,"James Rodríguez","Colombia",17,0],[289,"Kendry Páez","Ecuador",17,0],[290,"Rodrigo Mora","AS Roma",17,0],[291,"Christian Eriksen","Denmark",17,0],[292,"Zinédine Zidane","Real Madrid C.F.",17,0],[293,"Jay-Jay Okocha","Nigeria",17,0],[294,"Enzo Fernández","Argentina",18,2],[295,"Cristiano Ronaldo","Portugal",18,2],[296,"Marquinhos","Brazil",18,2],[297,"John Stones","FC Internazionale Milano",18,2],[298,"Kylian Mbappé","France",18,2],[299,"Alisson","Liverpool FC",18,2],[300,"Lamine Yamal","FC Barcelona",18,2],[301,"Erling Haaland","Norway",18,2],[302,"Lionel Messi","Argentina",18,2],[303,"Mike Maignan","France",18,2],[304,"Désiré Doué","France",18,2],[305,"Jude Bellingham","England",18,2],[306,"Luka Modrić","AC Milan",18,2],[307,"Victor Osimhen","Galatasaray A.S.",18,2],[308,"Virgil van Dijk","Liverpool FC",18,2],[309,"Kevin De Bruyne","SSC Napoli",18,2],[310,"Ousmane Dembélé","France",18,2],[311,"Vini Jr.","Real Madrid C.F.",18,2],[312,"Jonathan Tah","Germany",18,2],[313,"Pedri","FC Barcelona",18,2],[314,"Bukayo Saka","England",19,0],[315,"Leroy Sané","Galatasaray A.S.",19,0],[316,"Luis Díaz","Colombia",19,0],[317,"Álex Baena","Atlético de Madrid",19,0],[318,"Jérémy Doku","Belgium",19,0],[319,"Bradley Barcola","Liverpool FC",19,0],[320,"Ivan Perišić","PSV Eindhoven",19,0],[321,"Giuliano Simeone","Atlético de Madrid",19,0],[322,"Andreas Schjelderup","SL Benfica",19,0],[323,"Laser Sharp","",19,1],[324,"Crysencio Summerville","Netherlands",19,0],[325,"Gordon","FC Barcelona",19,0],[326,"Anthony Elanga","Sweden",19,0],[327,"Noni Madueke","England",19,0],[328,"Pedro Neto","Portugal",19,0],[329,"Diego Moreira","AC Milan",19,0],[330,"Florent Malouda","France",19,0],[331,"Fredrik Ljungberg","Sweden",19,0],[332,"Lamine Yamal","FC Barcelona",20,0],[333,"Yan Diomande","Real Madrid C.F.",20,0],[334,"Vini Jr.","Real Madrid C.F.",20,0],[335,"Maghnes Akliouche","Paris Saint-Germain",20,0],[336,"Esmir Bajraktarević","PSV Eindhoven",20,0],[337,"Ethan Mbappé","LOSC Lille",20,0],[338,"Rodrygo","Real Madrid C.F.",20,0],[339,"Raphinha","FC Barcelona",20,0],[340,"Phil Foden","England",20,0],[341,"Showmen","",20,1],[342,"Désiré Doué","France",20,0],[343,"Kenan Yıldız","Türkiye",20,0],[344,"Abde Ezzalzouli","Morocco",20,0],[345,"Ansu Fati","AS Monaco",20,0],[346,"William Gomes","FC Porto",20,0],[347,"Francisco Conceição","Portugal",20,0],[348,"Diego Armando Maradona","Argentina",20,0],[349,"Francesco Totti","AS Roma",20,0],[350,"Khvicha Kvaratskhelia","Paris Saint-Germain",21,0],[351,"Christian Pulisic","AC Milan",21,0],[352,"Iliman Ndiaye","Senegal",21,0],[353,"Jesús Rodríguez","Como 1907",21,0],[354,"Gabriel Martinelli","Brazil",21,0],[355,"Takumi Minamino","AS Monaco",21,0],[356,"Cody Gakpo","Netherlands",21,0],[357,"Nilson Angulo","Ecuador",21,0],[358,"Antonio Nusa","Norway",21,0],[359,"Danger Zone","",21,1],[360,"Dodi Lukébakio","SL Benfica",21,0],[361,"Ismaïla Sarr","Senegal",21,0],[362,"Víctor Muñoz","Liverpool FC",21,0],[363,"Ritsu Doan","Eintracht Frankfurt",21,0],[364,"Başar Önal","LOSC Lille",21,0],[365,"Rafael Leão","Galatasaray A.S.",21,0],[366,"Thierry Henry","FC Barcelona",21,0],[367,"Michael Laudrup","Denmark",21,0],[368,"Lionel Messi","Argentina",22,0],[369,"Michael Olise","France",22,0],[370,"Nico Paz","Como 1907",22,0],[371,"Arda Güler","Türkiye",22,0],[372,"Mikkel Damsgaard","Denmark",22,0],[373,"Can Uzun","Eintracht Frankfurt",22,0],[374,"Bilal El Khannouss","Morocco",22,0],[375,"Martin Baturina","Como 1907",22,0],[376,"Oskar Pietuszewski","FC Porto",22,0],[377,"Perfect Ten","",22,1],[378,"Charles De Ketelaere","Belgium",22,0],[379,"Dejan Kulusevski","Sweden",22,0],[380,"Matías Soulé","AS Roma",22,0],[381,"Brahim Díaz","Morocco",22,0],[382,"Gabriel Sara","Galatasaray A.S.",22,0],[383,"Alphadjo Cisse","AC Milan",22,0],[384,"Michel Platini","France",22,0],[385,"Dennis Bergkamp","AFC Ajax",22,0],[386,"Erling Haaland","Norway",23,0],[387,"André Silva","FC Porto",23,0],[388,"Lautaro Martínez","FC Internazionale Milano",23,0],[389,"Viktor Gyökeres","Sweden",23,0],[390,"Deniz Undav","Germany",23,0],[391,"Gonçalo Ramos","AC Milan",23,0],[392,"Luis Suárez","Sporting CP",23,0],[393,"Ferran Torres","Paris Saint-Germain",23,0],[394,"Marcos Leonardo","AFC Ajax",23,0],[395,"Poachers","",23,1],[396,"Ayase Ueda","LOSC Lille",23,0],[397,"Igor Thiago","Brazil",23,0],[398,"Donyell Malen","AS Roma",23,0],[399,"Ricardo Pepi","PSV Eindhoven",23,0],[400,"Matthis Abline","AS Monaco",23,0],[401,"Anastasios Douvikas","Como 1907",23,0],[402,"Gabriel Batistuta","Argentina",23,0],[403,"Miroslav Klose","Germany",23,0],[404,"Kylian Mbappé","Real Madrid C.F.",24,0],[405,"Victor Osimhen","Galatasaray A.S.",24,0],[406,"Randal Kolo Muani","France",24,0],[407,"Alexander Isak","Liverpool FC",24,0],[408,"Nicolas Jackson","Senegal",24,0],[409,"Adeyemi","FC Barcelona",24,0],[410,"Samu Aghehowa","FC Porto",24,0],[411,"Brian Brobbey","Netherlands",24,0],[412,"Jhon Durán","SL Benfica",24,0],[413,"Breakthrough","",24,1],[414,"Moise Kean","Italy",24,0],[415,"Ademola Lookman","Nigeria",24,0],[416,"Marcus Rashford","England",24,0],[417,"Hugo Ekitike","Liverpool FC",24,0],[418,"Kevin Rodríguez","Ecuador",24,0],[419,"Endrick","Brazil",24,0],[420,"Ronaldo","Brazil",24,0],[421,"George Weah","AC Milan",24,0],[422,"Alexander Sørloth","Atlético de Madrid",25,0],[423,"Nick Woltemade","Germany",25,0],[424,"Romelu Lukaku","Belgium",25,0],[425,"Jonathan Burkardt","Eintracht Frankfurt",25,0],[426,"Pio Esposito","FC Internazionale Milano",25,0],[427,"Christian Kofane","Bayer 04 Leverkusen",25,0],[428,"Gianluca Scamacca","Italy",25,0],[429,"Tolu Arokodare","AFC Ajax",25,0],[430,"William Osula","Denmark",25,0],[431,"On Target","",25,1],[432,"Jean-Philippe Mateta","France",25,0],[433,"Kasper Høgh","Denmark",25,0],[434,"Rafiu Durosinmi","Nigeria",25,0],[435,"Santiago Castro","AS Roma",25,0],[436,"Deniz Gül","Türkiye",25,0],[437,"Carlos Espí","Real Madrid C.F.",25,0],[438,"Didier Drogba","Côte d'Ivoire",25,0],[439,"Zlatan Ibrahimović","Sweden",25,0],[440,"Harry Kane","England",26,0],[441,"Julián Alvarez","Atlético de Madrid",26,0],[442,"Matheus Cunha","Brazil",26,0],[443,"Kai Havertz","Germany",26,0],[444,"Ousmane Dembélé","Paris Saint-Germain",26,0],[445,"Rasmus Højlund","SSC Napoli",26,0],[446,"Cristiano Ronaldo","Portugal",26,0],[447,"Vangelis Pavlidis","SL Benfica",26,0],[448,"Patrik Schick","Bayer 04 Leverkusen",26,0],[449,"Goal Hunters","",26,1],[450,"João Pedro","Brazil",26,0],[451,"Folarin Balogun","AS Monaco",26,0],[452,"Olivier Giroud","LOSC Lille",26,0],[453,"Marcus Thuram","FC Internazionale Milano",26,0],[454,"Emanuel Emegha","Netherlands",26,0],[455,"Cucho Hernández","Colombia",26,0],[456,"Pelé","Brazil",26,0],[457,"Marco van Basten","Netherlands",26,0],[458,"Lionel Messi","",27,0],[459,"Rodri","",27,0],[460,"Enzo Fernandez","",27,0],[461,"Alexis Mac Allister","",27,0],[462,"Youri Tielemans","",27,0],[463,"Vozinha","",27,0],[464,"Sidny Lopes Cabral","",27,0],[465,"Eloy Room","",27,0],[466,"Kylian Mbappé","",27,0],[467,"Michael Olise","",27,0],[468,"Gilberto Mora","",27,0],[469,"Cristiano Ronaldo","",27,0],[470,"Spain","",28,0],[471,"308 Goals scored","",28,0],[472,"Tunisia - Japan","",28,0],[473,"England victory over France","",28,0],[474,"Canada, Egypt and Congo","",28,0],[475,"Désiré Doué - Guéla Doué","",28,0],[476,"The Netherlands Fair Play","",28,0],[477,"Brazil","",28,0],[478,"Norway Viking","",28,0],[479,"Cabo Verde","",28,0],[480,"Curaçao","",28,0],[481,"Côte d'Ivoire","",28,0],[482,"Pelé","Brazil",29,2],[483,"Peter Shilton","England",29,2],[484,"Diego Armando Maradona","Argentina",29,2],[485,"René Higuita","Colombia",29,2],[486,"Robin van Persie","Netherlands",29,2],[487,"Giuliano Simeone","Atlético de Madrid",29,2],[488,"Moise Kean","Italy",29,2],[489,"Uğurcan Çakır","Türkiye",29,2],[490,"Kylian Mbappé","Real Madrid C.F.",29,2],[491,"Alexis Saelemaekers","AC Milan",29,2],[492,"Donyell Malen","AS Roma",29,2],[493,"Vini Jr.","Real Madrid C.F.",29,2],[494,"Davy Klaassen","AFC Ajax",29,2],[495,"Emiliano Martínez","Argentina",29,2],[496,"Scott McTominay","SSC Napoli",29,2]]};
+/* naam, kleur1, kleur2, groep (b=België, c=club, l=land) */
+const TEAMS={
+ "usg":["Union SG","#ffd400","#003da5","b"],"cb":["Club Brugge","#0067b1","#111111","b"],"gent":["AA Gent","#0c2c82","#ffffff","b"],
+ "chr":["Charleroi","#111111","#ffffff","b"],"rsca":["Anderlecht","#4b2a85","#ffffff","b"],"genk":["Genk","#003c8f","#ffffff","b"],
+ "std":["Standard","#d3122a","#ffffff","b"],"zw":["Zulte Waregem","#e30613","#009640","b"],"bev":["Beveren","#ffe000","#00309a","b"],
+ "lom":["Lommel","#009a44","#ffffff","b"],"ohl":["OH Leuven","#e2001a","#ffffff","b"],"ant":["Antwerp","#d81e05","#ffffff","b"],
+ "cer":["Cercle Brugge","#00843d","#111111","b"],"stvv":["STVV","#ffd100","#003da5","b"],"wes":["Westerlo","#ffdd00","#1f3c88","b"],
+ "kvm":["KV Mechelen","#e30613","#ffd500","b"],"raal":["La Louvière","#00843d","#ffffff","b"],"kvk":["Kortrijk","#e30613","#ffffff","b"],
+ "Real Madrid C.F.":["Real Madrid","#ffffff","#febe10","c"],"FC Barcelona":["FC Barcelona","#a50044","#004d98","c"],
+ "Liverpool FC":["Liverpool","#c8102e","#ffffff","c"],"FC Internazionale Milano":["Inter","#0068a8","#111111","c"],
+ "Atlético de Madrid":["Atlético Madrid","#cb3524","#272e61","c"],"AC Milan":["AC Milan","#fb090b","#111111","c"],
+ "AS Roma":["AS Roma","#8e1f2f","#f0bc42","c"],"AFC Ajax":["Ajax","#d2122e","#ffffff","c"],
+ "Paris Saint-Germain":["PSG","#004170","#da291c","c"],"LOSC Lille":["Lille","#e01e13","#24216a","c"],
+ "AS Monaco":["AS Monaco","#e51b22","#ffffff","c"],"FC Porto":["FC Porto","#003893","#ffffff","c"],
+ "SSC Napoli":["Napoli","#12a0d7","#ffffff","c"],"Bayer 04 Leverkusen":["Leverkusen","#e32221","#111111","c"],
+ "PSV Eindhoven":["PSV","#ed1c24","#ffffff","c"],"Galatasaray A.S.":["Galatasaray","#a90432","#fdb912","c"],
+ "Como 1907":["Como","#0055a4","#ffffff","c"],"SL Benfica":["Benfica","#e83030","#ffffff","c"],
+ "Eintracht Frankfurt":["Eintracht Frankfurt","#111111","#e1000f","c"],"Sporting CP":["Sporting","#008057","#ffffff","c"],
+ "Belgium":["België","#e30613","#fdda24","l"],"France":["Frankrijk","#002395","#ffffff","l"],"England":["Engeland","#ffffff","#cf081f","l"],
+ "Brazil":["Brazilië","#ffdf00","#009c3b","l"],"Germany":["Duitsland","#ffffff","#111111","l"],"Italy":["Italië","#0066cc","#ffffff","l"],
+ "Netherlands":["Nederland","#ff6600","#ffffff","l"],"Argentina":["Argentinië","#75aadb","#ffffff","l"],"Portugal":["Portugal","#c8102e","#046a38","l"],
+ "Denmark":["Denemarken","#c8102e","#ffffff","l"],"Morocco":["Marokko","#c1272d","#006233","l"],"Norway":["Noorwegen","#ba0c2f","#00205b","l"],
+ "Türkiye":["Turkije","#e30a17","#ffffff","l"],"Colombia":["Colombia","#fcd116","#003893","l"],"Sweden":["Zweden","#fecc02","#006aa7","l"],
+ "Senegal":["Senegal","#00853f","#fdef42","l"],"Nigeria":["Nigeria","#008751","#ffffff","l"],"Ecuador":["Ecuador","#ffdd00","#034ea2","l"],
+ "Côte d'Ivoire":["Ivoorkust","#f77f00","#009e60","l"]
+};
+const PL=[["usg","Royale Union Saint-Gilloise",1,38],["cb","Club Brugge KV",2,34],["gent","KAA Gent",3,29],["chr","Royal Charleroi SC",4,29],["rsca","RSC Anderlecht",5,29],["genk","KRC Genk",6,22],["std","Standard Luik",7,21],["zw","SV Zulte Waregem",8,19],["bev","SK Beveren",9,18],["lom","Lommel SK",10,18],["ohl","Oud-Heverlee Leuven",11,16],["ant","Royal Antwerp FC",12,16],["cer","Cercle Brugge KSV",13,16],["stvv","Sint-Truidense VV",14,14],["wes","KVC Westerlo",15,14],["kvm","KV Mechelen",16,13],["raal","RAAL La Louvière",17,12],["kvk","KV Kortrijk",18,6]];
+const COLL={f365:{total:496},pl:{total:525}};
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const timeout=(p,ms)=>Promise.race([p,sleep(ms).then(()=>null)]);
 
-let stickers=load('ss-stickers',[]);
-let coll=load('ss-coll',{});
-let editing=null;
-let photo=null;          // HTMLImageElement
-let photoData='';        // data url
-const imgCache=new Map();
+/* ---------- opslag ---------- */
+const S={mode:'none',db:null,uid:null,assets:null,dl:null};
+let stickers=[];
+let track={f365:{},pl:{}};
+let editing=null,photoData='',photoChanged=false;
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function setStatus(kind,txt){const s=$('status');s.className='status '+kind;s.lastElementChild.textContent=txt}
 
-/* clubs select */
-$('club').innerHTML='<option value="own">Eigen club (vrienden, school, ploeg)</option>'+CLUBS.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
-$('clubList').innerHTML=CLUBS.map(c=>`<div class="club"><i style="background:linear-gradient(135deg,${c[2]} 50%,${c[3]} 50%)"></i><div><b>${esc(c[0])}</b><small>${c[4]}e plaats, ${c[5]} punten</small></div></div>`).join('');
+async function initStore(){
+  const use=n=>window.claude?.use?timeout(window.claude.use(n).catch(()=>null),12000):Promise.resolve(null);
+  const [db,user,assets,dl]=await Promise.all([use('db'),use('user'),use('assets'),use('downloads')]);
+  S.assets=assets;S.dl=dl;
+  let uid=null;try{uid=user?await user.id():null}catch(e){}
+  if(db&&uid){
+    S.db=db;S.uid=uid;S.mode='db';setStatus('ok','Opgeslagen in je account');
+    let loaded=false;const tm=setTimeout(()=>{if(!loaded)setStatus('bad','Opslag reageert traag...')},10000);
+    db.collection('data/users/'+uid).onSnapshot(snap=>{
+      const st=[],tr={f365:{},pl:{}};
+      for(const d of snap.docs){const v=d.data();if(v.kind==='sticker')st.push({...v,id:d.id});else if(v.kind==='track'&&tr[v.coll])tr[v.coll]={...v.have}}
+      if(!snap.metadata.fromCache){loaded=true;clearTimeout(tm);setStatus('ok','Opgeslagen in je account')}
+      stickers=st;
+      for(const k in tr)if(!pendingTrack[k])track[k]=tr[k];
+      renderAlbum();paintTrack();if(!editing&&!$('stno').value)$('stno').value=nextNo();
+    },e=>{setStatus('bad','Opslag niet bereikbaar');console.warn(e)});
+    return;
+  }
+  // geen account-opslag: probeer browser
+  if(LS.set('ss-test',1)){S.mode='local';stickers=LS.get('ss-stickers',[]);track=LS.get('ss-track',track);setStatus('ok','Bewaard in deze browser')}
+  else{S.mode='none';setStatus('bad','Opslaan niet mogelijk');$('warn').hidden=false}
+  renderAlbum();paintTrack();
+}
+
+function dataUrlToBlob(u){const [h,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.match(/:(.*?);/)[1]})}
+function shrink(src,max,q){return new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',q))};i.onerror=()=>r('');i.src=src})}
+
+async function saveSticker(d){
+  const id=editing||('s-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const rec={...d,kind:'sticker',ts:Date.now()};
+  if(S.mode==='db'){
+    if(photoChanged&&photoData.startsWith('data:')){
+      if(S.assets){const a=await S.assets.upload(dataUrlToBlob(photoData));rec.photo='/_blob/'+a.id;rec.photoId=a.id}
+      else rec.photo=await shrink(photoData,320,.7);
+    }
+    await S.db.collection('data/users/'+S.uid).doc(id).set(rec);
+    return id;
+  }
+  rec.id=id;
+  if(photoChanged&&photoData.startsWith('data:'))rec.photo=await shrink(photoData,420,.75);
+  const i=stickers.findIndex(s=>s.id===id);if(i>-1)stickers[i]=rec;else stickers.push(rec);
+  if(S.mode==='local'&&!LS.set('ss-stickers',stickers))throw{code:'full'};
+  renderAlbum();
+  return id;
+}
+async function deleteSticker(id){
+  if(S.mode==='db'){await S.db.collection('data/users/'+S.uid).doc(id).delete();return}
+  stickers=stickers.filter(s=>s.id!==id);if(S.mode==='local')LS.set('ss-stickers',stickers);renderAlbum();
+}
+const pendingTrack={};let trackChain=Promise.resolve();
+function saveTrack(k){
+  if(S.mode==='local'){LS.set('ss-track',track);return}
+  if(S.mode!=='db')return;
+  clearTimeout(pendingTrack[k]);
+  pendingTrack[k]=setTimeout(()=>{trackChain=trackChain.then(()=>S.db.collection('data/users/'+S.uid).doc('track-'+k).set({kind:'track',coll:k,have:{...track[k]}})).catch(e=>toast('Afvinken niet bewaard, probeer opnieuw')).finally(()=>{pendingTrack[k]=0})},700);
+}
+
+/* ---------- ploegen ---------- */
+const opt=(g,label)=>`<optgroup label="${label}">`+Object.entries(TEAMS).filter(([k,v])=>v[3]===g).sort((a,b)=>g==='b'?0:a[1][0].localeCompare(b[1][0])).map(([k,v])=>`<option value="${esc(k)}">${esc(v[0])}</option>`).join('')+'</optgroup>';
+$('club').innerHTML='<option value="own">Eigen club (vrienden, school, ploeg)</option>'+opt('b','Belgische clubs')+opt('c','Internationale clubs')+opt('l','Landen');
+$('clubList').innerHTML=PL.map(([k,n,p,pt])=>{const t=TEAMS[k];return`<div class="club"><i class="dot" style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i><div><b>${esc(n)}</b><small>${p}e plaats, ${pt} punten</small></div></div>`}).join('');
 
 const FIELDS=['first','last','shirt','pos','born','height','foot','stno','club','cname','c1','c2','bg','special','zoom','px','py'];
 const read=()=>{const d={};for(const k of FIELDS){const e=$(k);d[k]=e.type==='checkbox'?e.checked:e.value}d.photo=photoData;return d};
 const write=d=>{for(const k of FIELDS){const e=$(k);if(d[k]===undefined)continue;if(e.type==='checkbox')e.checked=!!d[k];else e.value=d[k]}};
 
+/* ---------- tekenen ---------- */
+const imgCache=new Map();
 function getImg(src){
   if(!src)return Promise.resolve(null);
   if(imgCache.has(src))return imgCache.get(src);
   const p=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   imgCache.set(src,p);return p;
 }
-
 function clubOf(d){
-  if(d.club==='own'||d.club===''||d.club==null)return{name:d.cname||'Mijn club',c1:d.c1||'#1f9d55',c2:d.c2||'#ffffff'};
-  const c=CLUBS[+d.club];return{name:c[1],c1:c[2],c2:c[3]};
+  const t=TEAMS[d.club];
+  if(!t)return{name:d.cname||'Mijn club',c1:d.c1||'#1f9d55',c2:d.c2||'#ffffff'};
+  return{name:t[0],c1:t[1],c2:t[2]};
 }
 const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const age=b=>{if(!b)return'';const [y,m,dd]=b.split('-').map(Number);const t=new Date();let a=t.getFullYear()-y;if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<dd))a--;return a>=0&&a<120?a:''};
-
+function shade(h,p){const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c+(p<0?c*p:(255-c)*p))));return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function fitText(x,t,px,py,max){
+  const f=x.font,size=+f.match(/(\d+)px/)[1];let sz=size;
+  while(sz>10&&x.measureText(t).width>max){sz--;x.font=f.replace(/\d+px/,sz+'px')}
+  x.fillText(t,px,py);x.font=f;
+}
 async function draw(cv,d){
-  const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/500;
-  const {name,c1,c2}=clubOf(d);
+  const x=cv.getContext('2d'),s=cv.width/500;
+  let {name,c1,c2}=clubOf(d);
+  // witte ploegkleur: gebruik kleur 2 als hoofdkleur voor contrast
+  if(lum(c1)>.93){[c1,c2]=[c2,c1]}
   x.save();x.scale(s,s);
-  // achtergrond
   x.fillStyle=c1;x.fillRect(0,0,500,700);
   x.save();x.beginPath();x.rect(20,70,460,470);x.clip();
   const g=x.createLinearGradient(0,70,0,540);g.addColorStop(0,c1);g.addColorStop(1,shade(c1,-0.35));x.fillStyle=g;x.fillRect(20,70,460,470);
@@ -290,134 +405,119 @@ async function draw(cv,d){
   else if(d.bg==='rays'){for(let a=0;a<24;a+=2){x.beginPath();x.moveTo(250,300);x.arc(250,300,500,a*Math.PI/12,(a+1)*Math.PI/12);x.fill()}}
   else if(d.bg==='stadium'){x.globalAlpha=.25;for(let r=0;r<6;r++){for(let i=0;i<20;i++){x.beginPath();x.arc(30+i*25+(r%2)*12,90+r*22,7,0,7);x.fill()}}x.globalAlpha=.3;x.fillRect(20,470,460,70)}
   x.globalAlpha=1;
-  // foto
   const img=await getImg(d.photo);
   if(img){
     const z=+d.zoom||1,bw=460,bh=470,r=Math.max(bw/img.width,bh/img.height)*z;
     const w=img.width*r,h=img.height*r;
-    const ox=20+(bw-w)/2+(+d.px||0)*(w-bw)/2*-1,oy=70+(bh-h)/2+(+d.py||0)*(h-bh)/2*-1;
+    const ox=20+(bw-w)/2-(+d.px||0)*(w-bw)/2,oy=70+(bh-h)/2-(+d.py||0)*(h-bh)/2;
     x.drawImage(img,ox,oy,w,h);
   }else{
     x.fillStyle=c2;x.globalAlpha=.55;
     x.beginPath();x.arc(250,250,85,0,7);x.fill();
     x.beginPath();x.ellipse(250,520,170,170,0,Math.PI,0);x.fill();
-    x.globalAlpha=1;x.fillStyle=lum(c1)>.6?'#000':'#fff';x.font='700 22px Barlow';x.textAlign='center';x.fillText('Kies een foto',250,300);
+    x.globalAlpha=1;x.fillStyle=lum(c1)>.6?'#000':'#fff';x.font='700 22px Barlow';x.textAlign='center';x.textBaseline='middle';x.fillText('Kies een foto',250,300);
   }
   x.restore();
-  // fotokader
   x.strokeStyle=c2;x.lineWidth=6;x.strokeRect(20,70,460,470);
-  // clubband boven
   const tc=lum(c1)>.6?'#0a1424':'#ffffff';
   x.fillStyle=tc;x.textAlign='left';x.textBaseline='middle';
   x.font='34px Anton';fitText(x,name.toUpperCase(),24,38,330);
   x.font='700 18px Barlow';x.textAlign='right';x.fillText('2026-2027',476,38);
-  // rugnummer bol
   if(d.shirt!==''&&d.shirt!=null){
     x.fillStyle=c2;x.beginPath();x.arc(428,128,40,0,7);x.fill();
-    x.fillStyle=c1;x.font='44px Anton';x.textAlign='center';x.fillText(String(d.shirt).slice(0,2),428,130);
+    x.fillStyle=lum(c2)>.6&&lum(c1)>.6?'#0a1424':c1;x.font='44px Anton';x.textAlign='center';x.fillText(String(d.shirt).slice(0,2),428,130);
   }
-  // naamband onder
   x.fillStyle=c2;x.fillRect(0,540,500,160);
   x.fillStyle=c1;x.fillRect(0,540,500,8);
   const nc=lum(c2)>.6?'#0a1424':'#ffffff';
   x.fillStyle=nc;x.textAlign='left';
-  x.font='700 24px Barlow';x.fillText((d.first||'Voornaam').toUpperCase(),24,578);
+  x.font='700 24px Barlow';fitText(x,(d.first||'Voornaam').toUpperCase(),24,578,380);
   x.font='52px Anton';fitText(x,(d.last||'Achternaam').toUpperCase(),24,622,452);
   const a=age(d.born);
   const info=[d.pos,a!==''?a+' jaar':'',d.height?d.height+' cm':'',d.foot?'voet: '+d.foot.toLowerCase():''].filter(Boolean).join('  ·  ');
   x.font='600 18px Barlow';x.globalAlpha=.85;fitText(x,info,24,668,380);x.globalAlpha=1;
-  // stickernummer
   x.fillStyle=c1;x.beginPath();x.roundRect(410,650,70,36,10);x.fill();
   x.fillStyle=tc;x.font='26px Anton';x.textAlign='center';x.fillText(String(d.stno||'?'),445,669);
-  // special glitter
   if(d.special){
     const fg=x.createLinearGradient(0,0,500,700);
     ['#ff6ad5','#c774e8','#ad8cff','#8795e8','#94d0ff','#7dffb5','#ffe66d'].forEach((c,i,a)=>fg.addColorStop(i/(a.length-1),c));
     x.globalAlpha=.22;x.fillStyle=fg;x.fillRect(0,0,500,70);x.fillRect(0,540,500,160);
     x.globalAlpha=1;x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(5,5,490,690);
-    x.fillStyle='#ffc61a';x.font='700 14px Barlow';x.textAlign='center';
-    x.beginPath();x.roundRect(200,526,100,28,14);x.fill();x.fillStyle='#1a1300';x.fillText('SPECIAL',250,541);
+    x.fillStyle='#ffc61a';x.beginPath();x.roundRect(200,526,100,28,14);x.fill();
+    x.fillStyle='#1a1300';x.font='700 14px Barlow';x.textAlign='center';x.fillText('SPECIAL',250,541);
   }
   x.restore();
 }
-function fitText(x,t,px,py,max){
-  const f=x.font,m=f.match(/(\d+)px/),size=+m[1];let sz=size;
-  while(sz>10&&x.measureText(t).width>max){sz--;x.font=f.replace(/\d+px/,sz+'px')}
-  x.fillText(t,px,py);x.font=f;
-}
-function shade(h,p){const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c+(p<0?c*p:(255-c)*p))));return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')}
 
 let pending=0;
 function refresh(){
   const d=read();
   $('prevCard').classList.toggle('foil',!!d.special);
-  const own=d.club==='own';$('cname').disabled=!own;$('c1').disabled=!own;$('c2').disabled=!own;
+  const own=!TEAMS[d.club];$('cname').disabled=!own;$('c1').disabled=!own;$('c2').disabled=!own;
   const id=++pending;
   const off=document.createElement('canvas');off.width=500;off.height=700;
   draw(off,d).then(()=>{if(id===pending){const c=$('prev').getContext('2d');c.clearRect(0,0,500,700);c.drawImage(off,0,0)}});
   window.claude?.hot?.snapshot?.(()=>({d:{...read(),photo:''},editing}));
 }
 
-/* foto inladen en verkleinen */
 function takeFile(file){
   if(!file||!file.type.startsWith('image/'))return toast('Dat is geen foto');
   const r=new FileReader();
-  r.onload=()=>{const i=new Image();i.onload=()=>{
-    const m=700,sc=Math.min(1,m/Math.max(i.width,i.height));
-    const c=document.createElement('canvas');c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);
-    c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-    photoData=c.toDataURL('image/jpeg',.82);
-    $('zoom').value=1;$('px').value=0;$('py').value=0;refresh();
-  };i.src=r.result};
+  r.onload=async()=>{photoData=await shrink(r.result,900,.85);photoChanged=true;$('zoom').value=1;$('px').value=0;$('py').value=0;refresh()};
   r.readAsDataURL(file);
 }
 $('photo').addEventListener('change',e=>takeFile(e.target.files[0]));
 const dz=document.querySelector('.drop');
-dz.addEventListener('dragover',e=>{e.preventDefault()});
+dz.addEventListener('dragover',e=>e.preventDefault());
 dz.addEventListener('drop',e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])});
 $('f').addEventListener('input',refresh);
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('club').addEventListener('change',()=>{const v=$('club').value;if(v!=='own'){const c=CLUBS[+v];$('c1').value=c[2];$('c2').value=c[3]}refresh()});
+$('club').addEventListener('change',()=>{const t=TEAMS[$('club').value];if(t){$('c1').value=t[1];$('c2').value=t[2]}refresh()});
 
 function nextNo(){return stickers.reduce((m,s)=>Math.max(m,+s.stno||0),0)+1}
 function resetForm(){
-  editing=null;photoData='';
+  editing=null;photoData='';photoChanged=false;
   write({first:'',last:'',shirt:'',pos:'Aanvaller',born:'',height:'',foot:'Rechts',stno:nextNo(),club:'own',cname:'',c1:'#1f9d55',c2:'#ffffff',bg:'stripes',special:false,zoom:1,px:0,py:0});
   $('save').textContent='Plak in mijn album';$('photo').value='';refresh();
 }
 $('reset').addEventListener('click',resetForm);
 
-$('save').addEventListener('click',()=>{
+$('save').addEventListener('click',async()=>{
   const d=read();
   if(!d.first&&!d.last)return toast('Geef je speler eerst een naam');
-  if(editing){const i=stickers.findIndex(s=>s.id===editing);if(i>-1)stickers[i]={...d,id:editing}}
-  else stickers.push({...d,id:Date.now().toString(36)});
-  if(!store('ss-stickers',stickers)){toast('Album is vol op dit toestel, wis een paar stickers');return}
-  toast(editing?'Sticker aangepast':'Geplakt in je album!');
-  renderAlbum();resetForm();
+  if(S.mode==='none'){$('warn').hidden=false;return toast('Opslaan lukt niet in deze weergave')}
+  const b=$('save');b.disabled=true;b.textContent='Bezig met plakken...';
+  try{const was=editing;await saveSticker(d);toast(was?'Sticker aangepast':'Geplakt in je album!');resetForm()}
+  catch(e){console.warn(e);toast(e?.code==='quota_exceeded'||e?.code==='full'?'Je album is vol, wis eerst een paar stickers':'Plakken lukte niet, probeer nog eens');b.textContent=editing?'Wijziging bewaren':'Plak in mijn album'}
+  finally{b.disabled=false}
 });
 
 $('export').addEventListener('click',async()=>{
-  const c=document.createElement('canvas');c.width=1000;c.height=1400;
-  await draw(c,read());
-  c.toBlob(b=>{$('dlgImg').src=URL.createObjectURL(b);$('dlg').showModal()},'image/png');
+  const d=read();const c=document.createElement('canvas');c.width=1000;c.height=1400;
+  await draw(c,d);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const fname='sticker-'+((d.first+'-'+d.last).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mijn')+'.png';
+  if(S.dl){try{await S.dl.save({filename:fname,data:blob});toast('Foto bewaard!');return}catch(e){if(e?.code==='declined')return}}
+  $('dlgImg').src=URL.createObjectURL(blob);$('dlg').showModal();
 });
 $('dlgClose').addEventListener('click',()=>$('dlg').close());
 
-/* album */
-async function renderAlbum(){
+/* ---------- album ---------- */
+let albumKey='';
+function renderAlbum(){
   const g=$('albumGrid');
   $('albumTitle').textContent=`Mijn album (${stickers.length})`;
-  if(!stickers.length){g.innerHTML='<div class="empty full" style="grid-column:1/-1"><h3>Nog leeg</h3><p>Ontwerp je eerste sticker van jezelf of een vriend en plak hem hier.</p></div>';return}
+  const key=JSON.stringify(stickers.map(s=>[s.id,s.ts]));if(key===albumKey)return;albumKey=key;
+  if(!stickers.length){g.innerHTML='<div class="empty"><h3>Nog leeg</h3><p>Ontwerp je eerste sticker van jezelf of een vriend en plak hem hier.</p></div>';return}
   const list=[...stickers].sort((a,b)=>(+a.stno||0)-(+b.stno||0));
-  g.innerHTML=list.map(s=>`<div class="slot"><div class="card${s.special?' foil':''}"><canvas width="300" height="420" data-id="${esc(s.id)}"></canvas></div><div class="row"><button class="btn ghost" data-edit="${esc(s.id)}">Aanpassen</button><button class="btn ghost" data-del="${esc(s.id)}">Wissen</button></div></div>`).join('');
+  g.innerHTML=list.map(s=>`<div class="slot"><div class="card${s.special?' foil':''}"><canvas width="300" height="420" data-id="${esc(s.id)}"></canvas></div><div class="row"><button class="btn ghost" type="button" data-edit="${esc(s.id)}">Aanpassen</button><button class="btn ghost" type="button" data-del="${esc(s.id)}">Wissen</button></div></div>`).join('');
   for(const cv of g.querySelectorAll('canvas')){const s=stickers.find(t=>t.id===cv.dataset.id);if(s)draw(cv,s)}
 }
-$('albumGrid').addEventListener('click',e=>{
+$('albumGrid').addEventListener('click',async e=>{
   const ed=e.target.dataset.edit,del=e.target.dataset.del;
-  if(ed){const s=stickers.find(t=>t.id===ed);editing=ed;photoData=s.photo||'';write(s);$('save').textContent='Wijziging bewaren';show('studio');refresh();scrollTo(0,0)}
+  if(ed){const s=stickers.find(t=>t.id===ed);if(!s)return;editing=ed;photoData=s.photo||'';photoChanged=false;write(s);$('save').textContent='Wijziging bewaren';show('studio');refresh();scrollTo(0,0)}
   if(del){
-    if(e.target.dataset.sure){stickers=stickers.filter(t=>t.id!==del);store('ss-stickers',stickers);renderAlbum();toast('Sticker gewist')}
+    if(e.target.dataset.sure){try{await deleteSticker(del);toast('Sticker gewist')}catch(err){toast('Wissen lukte niet')}}
     else{e.target.dataset.sure=1;e.target.textContent='Zeker?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.sure;e.target.textContent='Wissen'}},3000)}
   }
 });
@@ -430,35 +530,67 @@ $('openPack').addEventListener('click',()=>{
   pc.querySelectorAll('canvas').forEach((cv,i)=>draw(cv,pick[i]));
 });
 
-/* collectie */
-let mode='have';
-for(const [id,m] of [['mHave','have'],['mDub','dub'],['mDel','del']])$(id).addEventListener('click',()=>{mode=m;for(const b of ['mHave','mDub','mDel'])$(b).setAttribute('aria-pressed',b===id)});
-$('nums').innerHTML=Array.from({length:TOTAL},(_,i)=>`<button type="button" class="num" data-n="${i+1}">${i+1}</button>`).join('');
-function paintNums(){
-  let have=0;
-  for(const b of $('nums').children){const v=coll[b.dataset.n]||0;b.className='num'+(v>1?' dub':v?' have':'');if(v>1)b.dataset.d='+'+(v-1);else delete b.dataset.d;b.setAttribute('aria-label',`Sticker ${b.dataset.n}${v?', heb ik':''}${v>1?`, ${v-1} dubbel`:''}`);if(v)have++}
-  $('progBar').style.width=(have/TOTAL*100)+'%';$('progTxt').textContent=`${have} van ${TOTAL} (${Math.round(have/TOTAL*100)}%)`;
+/* ---------- collecties ---------- */
+let cur='f365',mode='have';
+const teamNl=t=>TEAMS[t]?.[0]||t;
+// FIFA 365 lijst opbouwen per rubriek
+{
+  const bySec=[];for(const r of F365.r){(bySec[r[3]]??=[]).push(r)}
+  $('listF').innerHTML=bySec.map((rows,si)=>`<div class="sec" data-sec="${si}"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}" data-q="${esc((name+' '+team+' '+teamNl(team)).toLowerCase())}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
 }
-$('nums').addEventListener('click',e=>{
-  const n=e.target.dataset?.n;if(!n)return;const v=coll[n]||0;
-  if(mode==='have')coll[n]=v?0:1;else if(mode==='dub')coll[n]=v+1;else coll[n]=0;
-  if(!coll[n])delete coll[n];store('ss-coll',coll);paintNums();
-});
-async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Kopiëren lukte niet')}}
-$('copyMiss').addEventListener('click',()=>{const m=[];for(let i=1;i<=TOTAL;i++)if(!coll[i])m.push(i);copy('Ik zoek nog: '+m.join(', '),`${m.length} ontbrekende gekopieerd`)});
-$('copyDub').addEventListener('click',()=>{const m=Object.keys(coll).filter(k=>coll[k]>1).sort((a,b)=>a-b).map(k=>coll[k]>2?`${k} (${coll[k]-1}x)`:k);copy('Om te ruilen: '+(m.join(', ')||'nog geen'),'Dubbele gekopieerd')});
+$('nums').innerHTML=Array.from({length:525},(_,i)=>`<button type="button" class="num" data-n="${i+1}">${i+1}</button>`).join('');
 
-/* tabs */
+function paintTrack(){
+  const t=track[cur],box=cur==='f365'?$('listF'):$('nums');
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value;
+  let have=0;
+  for(const b of box.querySelectorAll('[data-n]')){
+    const v=t[b.dataset.n]||0;if(v)have++;
+    b.classList.toggle('have',v===1);b.classList.toggle('dub',v>1);
+    if(v>1)b.dataset.d='+'+(v-1);else delete b.dataset.d;
+    const vis=(!q||(b.dataset.q||b.dataset.n).includes(q)||b.dataset.n===q)&&(show==='all'||(show==='miss'&&!v)||(show==='dub'&&v>1));
+    b.hidden=!vis;
+  }
+  if(cur==='f365')for(const s of $('listF').children)s.hidden=!s.querySelector('[data-n]:not([hidden])');
+  const tot=COLL[cur].total;
+  $('progBar').style.width=(have/tot*100)+'%';$('progTxt').textContent=`${have} van ${tot} (${Math.round(have/tot*100)}%)`;
+}
+function tap(e){
+  const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,t=track[cur],v=t[n]||0;
+  if(mode==='have')t[n]=v?0:1;else if(mode==='dub')t[n]=v+1;else t[n]=0;
+  if(!t[n])delete t[n];
+  if(S.mode==='none'){$('warn').hidden=false}
+  saveTrack(cur);paintTrack();
+}
+$('listF').addEventListener('click',tap);$('nums').addEventListener('click',tap);
+for(const [id,m] of [['mHave','have'],['mDub','dub'],['mDel','del']])$(id).addEventListener('click',()=>{mode=m;for(const b of ['mHave','mDub','mDel'])$(b).setAttribute('aria-pressed',b===id)});
+function setColl(k){
+  cur=k;$('cF').setAttribute('aria-pressed',k==='f365');$('cP').setAttribute('aria-pressed',k==='pl');
+  $('infoF').hidden=$('listF').hidden=k!=='f365';$('infoP').hidden=$('listP').hidden=k!=='pl';
+  $('q').placeholder=k==='f365'?'Zoek speler, club of land':'Zoek nummer';paintTrack();
+}
+$('cF').addEventListener('click',()=>setColl('f365'));$('cP').addEventListener('click',()=>setColl('pl'));
+$('q').addEventListener('input',paintTrack);$('show').addEventListener('change',paintTrack);
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Kopiëren lukte niet')}}
+const label=()=>cur==='f365'?'FIFA 365 2027':'Pro League 2026-27';
+$('copyMiss').addEventListener('click',()=>{const t=track[cur],m=[];for(let i=1;i<=COLL[cur].total;i++)if(!t[i])m.push(i);copy(`${label()}, ik zoek nog: ${m.join(', ')}`,`${m.length} ontbrekende gekopieerd`)});
+$('copyDub').addEventListener('click',()=>{const t=track[cur];const m=Object.keys(t).filter(k=>t[k]>1).sort((a,b)=>a-b).map(k=>t[k]>2?`${k} (${t[k]-1}x)`:k);copy(`${label()}, om te ruilen: ${m.join(', ')||'nog geen'}`,'Dubbele gekopieerd')});
+
+/* ---------- tabs ---------- */
+const TABS=['studio','album','collectie'];
 function show(t){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);$(b.dataset.tab).hidden=!on}if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
 document.querySelector('nav').addEventListener('click',e=>{const t=e.target.dataset?.tab;if(t)show(t)});
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['studio','album','collectie'].includes(t))show(t)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t))show(t)});
+
+addEventListener('claude:export',e=>e.detail.setRows('#listF',F365.r.map(([n,name,team,s])=>({Nummer:n,Speler:name,Ploeg:teamNl(team),Rubriek:F365.s[s],'Heb ik':track.f365[n]?'ja':'nee'}))));
 
 function start(data){
   resetForm();
-  if(data?.d){write(data.d);editing=data.editing||null;if(editing){const s=stickers.find(t=>t.id===editing);photoData=s?.photo||''}}
-  const t=location.hash.slice(1);if(['studio','album','collectie'].includes(t))show(t);
-  renderAlbum();paintNums();refresh();
-  document.fonts?.load('34px Anton').then(()=>{refresh();renderAlbum()});
+  if(data?.d){write({...data.d,stno:data.d.stno||undefined})}
+  const t=location.hash.slice(1);if(TABS.includes(t))show(t);
+  setColl('f365');renderAlbum();refresh();
+  document.fonts?.load('34px Anton').then(()=>{refresh();albumKey='';renderAlbum()});
+  initStore();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
