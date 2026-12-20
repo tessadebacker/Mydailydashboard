@@ -215,6 +215,10 @@ a{color:inherit}
     <select id="virtShow" aria-label="Toon" style="width:auto"><option value="all">Alles tonen</option><option value="have">Wat ik heb</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select></div>
   <div class="prog"><div id="virtBar" style="width:0"></div></div>
   <div id="virtList"></div>
+  <details style="margin-top:24px"><summary><strong>Foto-credits</strong></summary>
+    <p class="hint">De spelersfoto's komen van Wikimedia Commons en zijn vrij te gebruiken onder de vermelde licentie. Tik op een naam om de originele foto te zien. Voor sommige spelers is er geen vrije foto, die krijgen een silhouet.</p>
+    <ul class="hint" id="creditList" style="columns:260px;padding-left:18px"></ul>
+  </details>
 </section>
 
 <!-- ALBUM -->
@@ -288,6 +292,7 @@ a{color:inherit}
 </dialog>
 <dialog id="cardDlg">
   <canvas id="bigCard" width="500" height="700"></canvas>
+  <p class="hint" id="credit"></p>
   <button class="btn" type="button" id="cardClose">Sluiten</button>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -612,12 +617,21 @@ $('copyDub').addEventListener('click',()=>{const t=track[cur];const m=Object.key
 
 /* ---------- zakjes met echte spelers ---------- */
 const POS={'The Walls':'Doelman','Reflex Kings':'Doelman','Enforcers':'Verdediger','Powerhouse':'Verdediger','Shot Callers':'Verdediger','Double Trouble':'Verdediger','Flying Full-Backs':'Verdediger','Playmakers':'Middenvelder','Shields':'Middenvelder','Full Throttle':'Middenvelder','Game Changers':'Middenvelder','Creators':'Middenvelder','Magicians':'Aanvaller','Laser Sharp':'Aanvaller','Showmen':'Aanvaller','Danger Zone':'Aanvaller','Perfect Ten':'Aanvaller','Poachers':'Aanvaller','Breakthrough':'Aanvaller','On Target':'Aanvaller','Goal Hunters':'Aanvaller','Wall of Legends':'Legende','Rookies':'Toptalent','Record Makers':'WK-record','Iconic Moments':'WK-moment'};
+let PHOTOS={};
+const commons=f=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_'));
+const creditTxt=p=>[p.a?'Foto: '+p.a:'Foto',p.l,'Wikimedia Commons'].filter(Boolean).join(' · ');
+fetch('img/photos.json').then(r=>r.ok?r.json():{}).then(j=>{
+  PHOTOS=j||{};
+  const ul=$('creditList');
+  for(const [name,p] of Object.entries(PHOTOS).sort((a,b)=>a[0].localeCompare(b[0]))){const li=document.createElement('li');const a=document.createElement('a');a.href=commons(p.file);a.textContent=name;li.append(a,' · '+creditTxt(p).replace(/^Foto(: )?/,''));ul.append(li)}
+}).catch(()=>{});
 const byNo={};for(const r of F365.r)byNo[r[0]]=r;
 function realCard(r){
   const [n,name,team,si,typ]=r,sec=F365.s[si],p=name.split(' ');
   const first=p.length>1?p[0]:'',last=p.length>1?p.slice(1).join(' '):name;
   const own=!TEAMS[team];
-  return{real:true,first,last,club:own?'own':team,cname:own?(team||sec):'',c1:typ===1?'#b8860b':'#0a1424',c2:'#ffc61a',stno:n,shirt:'',special:typ>0,label:typ===1?'GOUD':'GLIM',bg:typ===1?'rays':typ===2?'stadium':'stripes',info:[POS[sec],sec].filter(Boolean).join('  ·  ')};
+  const ph=PHOTOS[name];
+  return{real:true,photo:ph?'img/'+ph.f:'',zoom:1.05,px:0,py:-0.75,first,last,club:own?'own':team,cname:own?(team||sec):'',c1:typ===1?'#b8860b':'#0a1424',c2:'#ffc61a',stno:n,shirt:'',special:typ>0,label:typ===1?'GOUD':'GLIM',bg:typ===1?'rays':typ===2?'stadium':'stripes',info:[POS[sec],sec].filter(Boolean).join('  ·  ')};
 }
 const W={0:1,1:.45,2:.35};let wsum=0;const cum=F365.r.map(r=>wsum+=W[r[4]]);
 function drawOne(){const x=Math.random()*wsum;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<x)lo=m+1;else hi=m}return F365.r[lo]}
@@ -638,7 +652,10 @@ async function openReal(){
 }
 $('openReal').addEventListener('click',openReal);
 $('realCards').addEventListener('click',e=>{if(e.target.closest('#wrapper'))return openReal();const c=e.target.closest('[data-n]');if(c)showBig(+c.dataset.n)});
-async function showBig(n){await draw($('bigCard'),realCard(byNo[n]));$('cardDlg').showModal()}
+async function showBig(n){
+  const r=byNo[n],p=PHOTOS[r[1]],c=$('credit');c.textContent='';
+  if(p){const a=document.createElement('a');a.href=commons(p.file);a.textContent=creditTxt(p);c.append(a)}
+  await draw($('bigCard'),realCard(r));$('cardDlg').showModal()}
 $('cardClose').addEventListener('click',()=>$('cardDlg').close());
 {
   const bySec=[];for(const r of F365.r)(bySec[r[3]]??=[]).push(r);
