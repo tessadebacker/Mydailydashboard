@@ -212,8 +212,9 @@ a{color:inherit}
     <p class="hint" id="packMsg" style="color:#b8c6dc;margin:0"></p>
   </div>
   <div class="bar"><div><h2 id="virtTitle">Mijn digitale album</h2><p class="hint">Alle spelers die je uit je zakjes haalt. Tik op een speler om zijn sticker groot te zien.</p></div>
-    <select id="virtShow" aria-label="Toon" style="width:auto"><option value="all">Alles tonen</option><option value="have">Wat ik heb</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select></div>
+    <div class="row"><select id="virtTeam" class="teamSel" aria-label="Ploeg" style="width:auto"></select><select id="virtShow" aria-label="Toon" style="width:auto"><option value="all">Alles tonen</option><option value="have">Wat ik heb</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select></div></div>
   <div class="prog"><div id="virtBar" style="width:0"></div></div>
+  <p class="hint" id="virtTeamTxt" style="font-weight:700"></p>
   <div id="virtList"></div>
   <details style="margin-top:24px"><summary><strong>Foto-credits</strong></summary>
     <p class="hint">De spelersfoto's komen van Wikimedia Commons en zijn vrij te gebruiken onder de vermelde licentie. Tik op een naam om de originele foto te zien. Voor sommige spelers is er geen vrije foto, die krijgen een silhouet.</p>
@@ -273,6 +274,7 @@ a{color:inherit}
         <button type="button" id="mDel" aria-pressed="false">Wissen</button>
       </div>
       <input id="q" type="search" placeholder="Zoek speler, club of land" aria-label="Zoeken">
+      <select id="team" class="teamSel" aria-label="Ploeg"></select>
       <select id="show" aria-label="Toon"><option value="all">Alles tonen</option><option value="miss">Wat ik nog mis</option><option value="dub">Mijn dubbele</option></select>
       <button class="btn ghost" type="button" id="copyMiss">Kopieer ontbrekende</button>
       <button class="btn ghost" type="button" id="copyDub">Kopieer dubbele</button>
@@ -575,24 +577,30 @@ const teamNl=t=>TEAMS[t]?.[0]||t;
 // FIFA 365 lijst opbouwen per rubriek
 {
   const bySec=[];for(const r of F365.r){(bySec[r[3]]??=[]).push(r)}
-  $('listF').innerHTML=bySec.map((rows,si)=>`<div class="sec" data-sec="${si}"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}" data-q="${esc((name+' '+team+' '+teamNl(team)).toLowerCase())}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
+  $('listF').innerHTML=bySec.map((rows,si)=>`<div class="sec" data-sec="${si}"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}" data-t="${esc(team)}" data-q="${esc((name+' '+team+' '+teamNl(team)).toLowerCase())}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
 }
 $('nums').innerHTML=Array.from({length:525},(_,i)=>`<button type="button" class="num" data-n="${i+1}">${i+1}</button>`).join('');
 
+{
+  const used=new Set(F365.r.map(r=>r[2]).filter(Boolean)),grp=g=>[...used].filter(k=>TEAMS[k]?.[3]===g).sort((a,b)=>teamNl(a).localeCompare(teamNl(b))).map(k=>`<option value="${esc(k)}">${esc(teamNl(k))}</option>`).join('');
+  const html='<option value="">Alle ploegen</option><optgroup label="Clubs">'+grp('c')+'</optgroup><optgroup label="Landen">'+grp('l')+'</optgroup>';
+  for(const s of document.querySelectorAll('.teamSel'))s.innerHTML=html;
+}
 function paintTrack(){
   const t=track[cur],box=cur==='f365'?$('listF'):$('nums');
-  const q=$('q').value.trim().toLowerCase(),show=$('show').value;
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,tm=cur==='f365'?$('team').value:'';
   let have=0;
   for(const b of box.querySelectorAll('[data-n]')){
     const v=t[b.dataset.n]||0;if(v)have++;
     b.classList.toggle('have',v===1);b.classList.toggle('dub',v>1);
     if(v>1)b.dataset.d='+'+(v-1);else delete b.dataset.d;
-    const vis=(!q||(b.dataset.q||b.dataset.n).includes(q)||b.dataset.n===q)&&(show==='all'||(show==='miss'&&!v)||(show==='dub'&&v>1));
+    const vis=(!q||(b.dataset.q||b.dataset.n).includes(q)||b.dataset.n===q)&&(show==='all'||(show==='miss'&&!v)||(show==='dub'&&v>1))&&(!tm||b.dataset.t===tm);
     b.hidden=!vis;
   }
   if(cur==='f365')for(const s of $('listF').children)s.hidden=!s.querySelector('[data-n]:not([hidden])');
   const tot=COLL[cur].total;
   $('progBar').style.width=(have/tot*100)+'%';$('progTxt').textContent=`${have} van ${tot} (${Math.round(have/tot*100)}%)`;
+  if(tm){let a=0,h=0;for(const b of box.querySelectorAll(`[data-t="${CSS.escape(tm)}"]`)){a++;if(t[b.dataset.n])h++}$('progTxt').textContent+=` · ${teamNl(tm)}: ${h} van ${a}`}
 }
 function tap(e){
   const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n,t=track[cur],v=t[n]||0;
@@ -609,7 +617,7 @@ function setColl(k){
   $('q').placeholder=k==='f365'?'Zoek speler, club of land':'Zoek nummer';paintTrack();
 }
 $('cF').addEventListener('click',()=>setColl('f365'));$('cP').addEventListener('click',()=>setColl('pl'));
-$('q').addEventListener('input',paintTrack);$('show').addEventListener('change',paintTrack);
+$('q').addEventListener('input',paintTrack);$('show').addEventListener('change',paintTrack);$('team').addEventListener('change',paintTrack);
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Kopiëren lukte niet')}}
 const label=()=>cur==='f365'?'FIFA 365 2027':'Pro League 2026-27';
 $('copyMiss').addEventListener('click',()=>{const t=track[cur],m=[];for(let i=1;i<=COLL[cur].total;i++)if(!t[i])m.push(i);copy(`${label()}, ik zoek nog: ${m.join(', ')}`,`${m.length} ontbrekende gekopieerd`)});
@@ -659,20 +667,21 @@ async function showBig(n){
 $('cardClose').addEventListener('click',()=>$('cardDlg').close());
 {
   const bySec=[];for(const r of F365.r)(bySec[r[3]]??=[]).push(r);
-  $('virtList').innerHTML=bySec.map((rows,si)=>`<div class="sec"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
+  $('virtList').innerHTML=bySec.map((rows,si)=>`<div class="sec"><h4>${esc(F365.s[si])} <small>${rows[0][0]} tot ${rows.at(-1)[0]}</small></h4><div class="tiles">`+rows.map(([n,name,team,,typ])=>{const t=TEAMS[team];return`<button type="button" class="tile t${typ}" data-n="${n}" data-t="${esc(team)}"><b>${n}</b><span>${esc(name)}</span><small>${t?`<i style="background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></i>`:''}${esc(team?teamNl(team):typ===1?'Goud':typ===2?'Glimmend':'')}</small></button>`}).join('')+'</div></div>').join('');
 }
 function paintVirt(){
-  const v=track.virt,sh=$('virtShow').value;let have=0;
+  const v=track.virt,sh=$('virtShow').value,tm=$('virtTeam').value;let have=0,tot=0,th=0;
   for(const b of $('virtList').querySelectorAll('[data-n]')){
     const c=v[b.dataset.n]||0;if(c)have++;
     b.classList.toggle('have',c===1);b.classList.toggle('dub',c>1);b.classList.toggle('miss',!c);
     if(c>1)b.dataset.d='+'+(c-1);else delete b.dataset.d;
-    b.hidden=!(sh==='all'||(sh==='have'&&c)||(sh==='miss'&&!c)||(sh==='dub'&&c>1));
+    const inT=!tm||b.dataset.t===tm;if(inT){tot++;if(c)th++}
+    b.hidden=!(inT&&(sh==='all'||(sh==='have'&&c)||(sh==='miss'&&!c)||(sh==='dub'&&c>1)));
   }
   for(const s of $('virtList').children)s.hidden=!s.querySelector('[data-n]:not([hidden])');
-  $('virtBar').style.width=(have/496*100)+'%';$('virtTitle').textContent=`Mijn digitale album: ${have} van 496`;
+  $('virtBar').style.width=(have/496*100)+'%';$('virtTitle').textContent=`Mijn digitale album: ${have} van 496`;$('virtTeamTxt').textContent=tm?`${teamNl(tm)}: ${th} van ${tot} stickers`:'';
 }
-$('virtShow').addEventListener('change',paintVirt);
+$('virtShow').addEventListener('change',paintVirt);$('virtTeam').addEventListener('change',paintVirt);
 $('virtList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;if(track.virt[b.dataset.n])showBig(+b.dataset.n);else toast('Die speler heb je nog niet, open meer zakjes!')});
 
 /* ---------- tabs ---------- */
