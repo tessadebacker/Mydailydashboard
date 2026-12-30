@@ -13,3 +13,9 @@ Statische PWA voor GitHub Pages. Installeren en koppelen: zie **[SETUP.md](SETUP
 
 **Na een wijziging:** voer `./bump-version.sh` uit voor je commit. Zo halen telefoons meteen de
 nieuwe versie op in plaats van een oude kopie uit hun cache. Welke versie je ziet, staat onderaan in de app.
+
+## Nevelvin rekenschool
+
+`nevelvin/` is een los rekenspel voor het vierde leerjaar met eigen tekeningen. Na publicatie staat het op
+`https://tessadebacker.github.io/Mydailydashboard/nevelvin/`. De historiek blijft in de browser van het toestel;
+in het logboek kan je een reservekopie maken.
