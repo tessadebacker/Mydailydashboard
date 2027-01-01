@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<title>Kantelkop</title>
+<meta name="claude:search" content="Kantelkop is een Nederlandstalig partyspel voor op de telefoon: hou het scherm tegen je voorhoofd, laat anderen hints geven en kantel voor goed of pas. Raadspel in de stijl van woorden raden op je voorhoofd, met twaalf stapels, eigen stapels, teams, een timer en video-opname. Koraalrood, geel en donkerpaars.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5f45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kantelkop">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icoon-180.png">
+<link rel="icon" href="icoon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--k:#ff5f45;--ink:#2b0f38;--geel:#ffd23e;--wit:#fff8f0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--k);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.in{max-width:1100px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+.knop{background:var(--ink);color:var(--wit);border-radius:14px;padding:12px 20px;font-weight:700}
+.knop.geel{background:var(--geel);color:var(--ink)}
+.knop.licht{background:#fff;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+header{padding-top:max(20px,env(safe-area-inset-top));overflow:hidden}
+header .in{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px}
+header h1{font-size:clamp(36px,8vw,76px)}
+header p{margin:12px 0 20px;max-width:34ch;font-weight:500}
+header div>.knop{margin-bottom:26px}
+header svg{width:100%;max-height:360px;display:block}
+@media(max-width:600px){header .in{grid-template-columns:1fr}header svg{height:220px;margin-bottom:-1px}header div>.knop{margin-bottom:0}}
+main{background:var(--wit);padding-block:26px calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:25px;margin-bottom:14px}
+#stapels{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:34px}
+.st{background:var(--c);color:#fff;border-radius:18px;text-align:left;padding:14px;min-height:190px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .15s}
+.st:hover{transform:rotate(-1.5deg) scale(1.02)}
+.st svg{width:88px;height:88px;align-self:flex-end;margin:-2px -4px auto 0}
+.st b{font:400 16px/1.1 "Bowlby One",Impact,sans-serif;overflow-wrap:anywhere}
+.st span{font-size:14px;line-height:1.3;margin-top:5px}
+.donker{color:var(--ink)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.opt>b{flex:0 0 100%}
+.opt button{background:#fff;border-radius:12px;padding:8px 16px;box-shadow:inset 0 0 0 2px #2b0f3833;font-weight:500}
+.opt button[aria-pressed=true]{background:var(--ink);color:#fff}
+input,textarea{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:11px 13px;font-size:16px}
+#namen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+#namen label{font-size:14px;font-weight:500}
+#namen .aan input{background:var(--geel)}
+dialog{border:0;border-radius:24px;padding:24px;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:var(--wit);color:var(--ink)}
+dialog::backdrop{background:#2b0f38cc}
+dialog p{margin:8px 0 16px}
+.rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stil{font-size:14px}
+#spel{position:fixed;inset:0;z-index:5;background:var(--c,#ff5f45);color:#fff;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none}
+#spel.draai{inset:auto;top:0;left:0;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg)}
+#spel.goed{background:#16a34a}#spel.pas{background:#2b0f38}
+#woord{position:absolute;inset:16% 9% 20%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Bowlby One",Impact,sans-serif;line-height:1.05}
+#tijd{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;text-align:center;font:400 34px/1 "Bowlby One",Impact,sans-serif;pointer-events:none}
+#balk{position:absolute;left:0;bottom:0;height:12px;width:100%;background:var(--geel);transform-origin:0 0}
+#stop{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));background:#0003;color:#fff;border-radius:12px;padding:8px 14px;z-index:2}
+#rec{position:absolute;top:18px;left:max(18px,env(safe-area-inset-left));font-size:14px;font-weight:700}
+#rec::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff;margin-right:7px}
+.tik{position:absolute;bottom:0;top:0;width:50%;background:none;color:#fff;display:flex;align-items:flex-end;padding:0 22px 26px;font-weight:700}
+#tGoed{right:0;justify-content:flex-end}
+#uit{position:fixed;inset:0;overflow:auto;background:var(--wit);z-index:4;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+#uit .kop{background:var(--geel);padding-block:max(24px,env(safe-area-inset-top)) 22px;margin-bottom:20px}
+#uit .kop .in{display:flex;align-items:center;gap:20px}
+#score{font-size:96px}
+#lijst{list-style:none;padding:0;margin:0 0 20px;columns:2 260px;column-gap:20px}
+#lijst button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border-bottom:1px solid #2b0f3826;padding:9px 2px;font-weight:700;break-inside:avoid}
+#lijst .n{opacity:.72;font-weight:400}
+#lijst i{font-style:normal;color:#0d7a37}#lijst .n i{color:#a82a14}
+#stand{display:grid;gap:8px;margin-bottom:22px}
+#stand div{display:grid;grid-template-columns:8em 1fr 2.5em;gap:10px;align-items:center}
+#stand span{height:20px;border-radius:6px;background:var(--k)}
+video{width:100%;max-height:60vh;border-radius:16px;background:#000;display:block}
+#ond{text-align:center;font-weight:700;min-height:1.6em;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="thuis">
+<header><div class="in">
+ <div><h1>Kantelkop</h1><p>Telefoon tegen je voorhoofd. De rest geeft hints, jij raadt en kantelt.</p><button class="knop" id="hoe">Hoe speel je?</button></div>
+ <svg viewBox="0 0 460 330" role="img" aria-label="Iemand houdt een telefoon met het woord egel tegen het voorhoofd">
+  <circle cx="230" cy="235" r="190" fill="#ffd23e"/>
+  <path d="M70 330c8-62 70-84 160-84s152 22 160 84z" fill="#7a3ff2"/><path d="M300 330c0-40-10-68-26-82 70 6 110 32 116 82z" fill="#5c29c4"/>
+  <path d="M200 215h60v44c-14 20-46 20-60 0z" fill="#b96a42"/>
+  <path d="M128 120C110 40 180 8 236 14c70-8 116 44 96 112 8 44-2 76-14 92H142c-16-22-22-60-14-98z" fill="#2b0f38"/>
+  <rect x="152" y="60" width="156" height="180" rx="72" fill="#d98657"/><path d="M262 60c62 8 46 76 46 108 0 40-28 72-70 72 42-30 44-120 24-180z" fill="#c57446"/>
+  <circle cx="196" cy="168" r="8" fill="#2b0f38"/><circle cx="264" cy="168" r="8" fill="#2b0f38"/>
+  <path d="M192 196q38 40 76 0z" fill="#fff8f0" stroke="#2b0f38" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M84 330C50 260 62 170 104 118l28 20c-24 50-26 110-4 192zM376 330c34-70 22-160-20-212l-28 20c24 50 26 110 4 192z" fill="#7a3ff2"/>
+  <g transform="rotate(-4 230 98)"><rect x="100" y="48" width="260" height="106" rx="18" fill="#2b0f38"/><rect x="110" y="57" width="240" height="88" rx="10" fill="#1f9e6e"/><text x="230" y="120" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="52" fill="#fff">egel</text></g>
+  <path d="M92 92q28-8 32 8t-14 18q18 4 10 18-14 16-36 4zM368 92q-28-8-32 8t14 18q-18 4-10 18 14 16 36 4z" fill="#d98657"/>
+ </svg>
+</div></header>
+<main><div class="in">
+ <h2>Kies een stapel</h2><div id="stapels"></div>
+ <h2>Spelregels</h2>
+ <div class="opt" id="oTijd"><b>Tijd per ronde</b></div>
+ <div class="opt" id="oTeams"><b>Teams</b></div>
+ <div id="namen"></div>
+ <div class="opt" id="oExtra"><b>Extra's</b></div>
+ <p class="stil" id="camuitleg">Filmen: de camera aan de schermkant filmt wie hints geeft. De video blijft op je toestel en verdwijnt als je verder speelt, tenzij je hem bewaart.</p>
+</div></main></div>
+
+<dialog id="dHoe"><h2>Zo speel je</h2><p>Hou de telefoon dwars tegen je voorhoofd, met het scherm naar de anderen. Zij geven hints, zonder het woord zelf te zeggen.</p><p><b>Goed geraden?</b> Kantel het scherm naar de vloer.<br><b>Passen?</b> Kantel het scherm naar het plafond.<br>Breng de telefoon daarna weer recht voor het volgende woord.</p><p>Werkt kantelen niet op je toestel? Dan tik je rechts voor goed en links voor pas. Op een computer gebruik je de pijltjes.</p><button class="knop" data-dicht>Begrepen</button></dialog>
+<dialog id="dStart"><h2 id="sNaam"></h2><p id="sUitleg"></p><p id="sBeurt"></p><p id="sTwist"></p><p class="stil" id="sMeld" role="status"></p><div class="rij"><button class="knop geel" id="start">Start</button><button class="knop licht" id="sWijzig">Bewerk</button><button class="knop licht" data-dicht>Terug</button></div></dialog>
+<dialog id="dEigen"><h2>Eigen stapel</h2><label for="eNaam">Naam</label><input id="eNaam" maxlength="30" placeholder="Bijvoorbeeld: onze familie"><p></p><label for="eWoorden">Woorden, één per regel</label><textarea id="eWoorden" rows="8"></textarea><p class="stil" id="eMeld" role="status"></p><div class="rij"><button class="knop geel" id="eBewaar">Bewaar</button><button class="knop licht" id="eWis">Verwijder</button><button class="knop licht" data-dicht>Annuleer</button></div></dialog>
+
+<div id="spel" hidden><div id="tijd"></div><div id="rec" hidden>Filmt</div><div id="woord" aria-live="polite"></div><button class="tik" id="tPas">Pas</button><button class="tik" id="tGoed">Goed</button><button id="stop">Stop</button><div id="balk"></div></div>
+
+<div id="uit" hidden><div class="kop"><div class="in"><span class="big" id="score"></span><div><h2 id="uTitel" style="margin:0"></h2><span id="uSub"></span></div></div></div><div class="in">
+ <div class="rij" style="margin:0 0 20px"><button class="knop" id="nog">Volgende ronde</button><button class="knop licht" id="ander">Andere stapel</button></div>
+ <div id="stand"></div>
+ <p class="stil">Fout geteld? Tik op een woord om het te wijzigen.</p><ul id="lijst"></ul>
+ <div id="vid" hidden><h2>De beelden</h2><video id="film" controls playsinline></video><div id="ond"></div><button class="knop geel" id="bewaar">Bewaar of deel video</button><p class="stil" id="vMeld" role="status"></p></div>
+</div></div>
+<script src="woorden.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lees=(k,d)=>{try{return JSON.parse(localStorage.getItem('kantelkop.'+k))??d}catch{return d}};
+const zet=(k,v)=>{try{localStorage.setItem('kantelkop.'+k,JSON.stringify(v))}catch{}};
+const wacht=ms=>new Promise(r=>setTimeout(r,ms));
+const I={ // eigen, eenvoudige tekeningen (viewBox 0 0 90 90)
+poot:'<ellipse cx="45" cy="60" rx="22" ry="18"/><circle cx="18" cy="40" r="9"/><circle cx="35" cy="24" r="10"/><circle cx="56" cy="24" r="10"/><circle cx="73" cy="40" r="9"/>',
+hand:'<rect x="25" y="38" width="42" height="42" rx="16"/><rect x="25" y="14" width="9" height="40" rx="4"/><rect x="36" y="7" width="9" height="45" rx="4"/><rect x="47" y="9" width="9" height="42" rx="4"/><rect x="58" y="18" width="9" height="40" rx="4"/><rect x="8" y="42" width="30" height="11" rx="5" transform="rotate(35 20 48)"/>',
+friet:'<path d="M26 12h9v40h-9zM38 5h9v46h-9zM50 10h9v42h-9zM62 18l8 3-10 34-8-3z"/><path d="M18 42q27 14 54 0l-9 43H27z" fill="#ef3e36"/>',
+vork:'<path d="M22 8v22q0 10 8 12v42h8V42q8-2 8-12V8h-5v20h-4V8h-6v20h-4V8zM60 8q16 8 14 42h-7v34h-8z"/>',
+koffer:'<path d="M32 26V14h26v12h-7v-5H39v5z"/><rect x="10" y="26" width="70" height="50" rx="9"/><path d="M10 46h70v7H10z" fill="#0005"/>',
+ballon:'<ellipse cx="45" cy="34" rx="25" ry="29"/><path d="M39 70l6-8 6 8zM44 69q-10 10 2 19" fill="#fff" stroke="#fff" stroke-width="2"/><ellipse cx="36" cy="25" rx="5" ry="9" fill="#fff8"/>',
+ster:'<path d="M45 5l12 26 28 3-21 19 6 28-25-14-25 14 6-28L5 34l28-3z"/>',
+bal:'<circle cx="45" cy="45" r="37"/><path d="M8 45h74M45 8v74M20 17q24 28 0 56M70 17q-24 28 0 56" fill="none" stroke="#0005" stroke-width="5"/>',
+lamp:'<path d="M28 8h34l16 40H12zM41 48h8v26h-8z"/><rect x="26" y="74" width="38" height="9" rx="4"/>',
+film:'<rect x="8" y="34" width="74" height="48" rx="6"/><path d="M8 28L76 9l4 13L12 40z"/><path d="M24 24l10 9M44 18l10 9M62 13l10 9" stroke="#0006" stroke-width="7"/>',
+noot:'<path d="M32 16l44-9v54h-8V26l-28 6v38h-8z"/><ellipse cx="27" cy="71" rx="14" ry="11"/><ellipse cx="62" cy="62" rx="14" ry="11"/>',
+bol:'<circle cx="45" cy="45" r="37"/><path d="M22 20q18-4 20 8t-16 16-12 8-4-14zM52 42q20-4 24 6T60 72q-8 0-8-12z" fill="#0005"/>',
+mix:'<rect x="12" y="22" width="36" height="52" rx="7" transform="rotate(-14 30 48)"/><rect x="40" y="16" width="36" height="52" rx="7" transform="rotate(12 58 42)" fill="#fff"/>',
+plus:'<path d="M38 12h14v26h26v14H52v26H38V52H12V38h26z"/>'};
+const svg=n=>`<svg viewBox="0 0 90 90" fill="#ffd23e" aria-hidden="true">${I[n]||I.ster}</svg>`;
+
+let O=Object.assign({tijd:60,teams:0,geluid:true,twist:false,film:false},lees('opties',{}));
+let T=Object.assign({namen:['Team 1','Team 2','Team 3','Team 4'],punten:[0,0,0,0],beurt:0},lees('teams',{}));
+let eigen=lees('eigen',[]), stapel, twist='', R=null, bewerk=null;
+const basis=STAPELS.map(s=>({...s,woorden:s.woorden.split(',').map(w=>w.trim()).filter(Boolean)}));
+const alle=()=>[...basis,{id:'mix',naam:'Alles door elkaar',uitleg:'Een greep uit alle stapels',kleur:'#2b0f38',icoon:'mix',
+  woorden:[...new Set(basis.filter(s=>!s.kids&&!['uitbeelden','neurie'].includes(s.id)).flatMap(s=>s.woorden))]},
+  ...eigen.map(e=>({...e,uitleg:e.woorden.length+' eigen woorden',kleur:'#a8471c',icoon:'ster',eigen:1}))];
+function tekenStapels(){
+  $('stapels').innerHTML=alle().map(s=>`<button class="st" style="--c:${s.kleur}" data-id="${esc(s.id)}">${svg(s.icoon)}<b>${esc(s.naam)}</b><span>${esc(s.uitleg)}</span></button>`).join('')
+   +`<button class="st donker" style="--c:#ffd23e" data-id="+">${svg('plus').replace('#ffd23e','#2b0f38')}<b>Maak je eigen</b><span>Met namen van vrienden of familie</span></button>`;
+}
+function groep(id,lijst,is,kies){
+  const b=$(id).querySelector('b').outerHTML;
+  $(id).innerHTML=b+lijst.map(([v,t],i)=>`<button data-i="${i}" aria-pressed="${!!is(v)}">${t}</button>`).join('');
+  $(id).onclick=e=>{const k=e.target.closest('button');if(k){kies(lijst[k.dataset.i][0]);zet('opties',O);opties()}};
+}
+function opties(){
+  groep('oTijd',[30,60,90,120].map(v=>[v,v+' sec']),v=>O.tijd===v,v=>O.tijd=v);
+  groep('oTeams',[[0,'Zonder'],[2,'2'],[3,'3'],[4,'4']],v=>O.teams===v,v=>{O.teams=v;if(T.beurt>=v)T.beurt=0;zet('teams',T)});
+  groep('oExtra',[['geluid','Geluid'],['twist','Twist per ronde'],['film','Film de hints']],v=>O[v],v=>O[v]=!O[v]);
+  $('camuitleg').hidden=!O.film;
+  $('namen').hidden=!O.teams;
+  $('namen').innerHTML=T.namen.slice(0,O.teams).map((n,i)=>`<label class="${i===T.beurt?'aan':''}">${T.punten[i]} punten${i===T.beurt?', aan de beurt':''}<input id="team${i}" maxlength="18" value="${esc(n)}"></label>`).join('')
+   +(O.teams?'<button class="knop licht" id="nul">Punten op nul</button>':'');
+}
+$('namen').oninput=e=>{T.namen[+e.target.id.slice(4)]=e.target.value;zet('teams',T)};
+$('namen').onclick=e=>{if(e.target.id==='nul'){T.punten=[0,0,0,0];T.beurt=0;zet('teams',T);opties()}};
+const team=i=>T.namen[i].trim()||'Team '+(i+1);
+
+document.addEventListener('click',e=>{if(e.target.matches('[data-dicht]'))e.target.closest('dialog').close()});
+$('hoe').onclick=()=>$('dHoe').showModal();
+$('stapels').onclick=e=>{const b=e.target.closest('.st');if(!b)return;b.dataset.id==='+'?openEigen():openStapel(b.dataset.id)};
+function openStapel(id){
+  stapel=alle().find(s=>s.id===id);if(!stapel)return;
+  twist=O.twist?TWISTS[Math.random()*TWISTS.length|0]:'';
+  $('sNaam').textContent=stapel.naam;
+  $('sUitleg').textContent=`${stapel.uitleg}. ${stapel.woorden.length} woorden, ${O.tijd} seconden.`;
+  $('sBeurt').textContent=O.teams?'Aan de beurt: '+team(T.beurt):'';$('sBeurt').hidden=!O.teams;
+  $('sTwist').textContent='Twist: '+twist;$('sTwist').hidden=!twist;
+  $('sWijzig').hidden=!stapel.eigen;$('sMeld').textContent='';
+  if(!$('dStart').open)$('dStart').showModal();
+}
+// eigen stapels
+function openEigen(s){
+  bewerk=s||null;const k=s||lees('klad',{naam:'',woorden:[]});
+  $('eNaam').value=k.naam;$('eWoorden').value=k.woorden.join('\n');$('eWis').hidden=!s;$('eMeld').textContent='';$('dEigen').showModal();
+}
+const eWoorden=()=>[...new Set($('eWoorden').value.split('\n').map(w=>w.trim().slice(0,60)).filter(Boolean))];
+$('dEigen').oninput=()=>{if(!bewerk)zet('klad',{naam:$('eNaam').value,woorden:$('eWoorden').value.split('\n')})};
+$('sWijzig').onclick=()=>{$('dStart').close();openEigen(stapel)};
+$('eBewaar').onclick=()=>{
+  const naam=$('eNaam').value.trim(),woorden=eWoorden();
+  if(!naam||woorden.length<5){$('eMeld').textContent='Geef een naam en minstens 5 woorden.';return}
+  if(bewerk)eigen=eigen.map(x=>x.id===bewerk.id?{id:x.id,naam,woorden}:x);else{eigen.push({id:'e'+Date.now(),naam,woorden});zet('klad',{naam:'',woorden:[]})}
+  zet('eigen',eigen);tekenStapels();$('dEigen').close();
+};
+let wisKlaar=0;
+$('eWis').onclick=()=>{if(Date.now()-wisKlaar>4000){wisKlaar=Date.now();$('eMeld').textContent='Tik nog eens op Verwijder om te bevestigen.';return}
+  eigen=eigen.filter(x=>x.id!==bewerk.id);zet('eigen',eigen);tekenStapels();$('dEigen').close()};
+
+// geluid
+let ac;const piep=(f,d=.12,na=0,type='triangle')=>{if(!O.geluid||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+na;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const tril=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+// kantelsensor: z = hoeveel het scherm naar boven (+1) of naar de vloer (-1) wijst
+let sensor=null;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  sensor={z:Math.cos(b)*Math.cos(g),dwars:Math.abs(Math.cos(b)*Math.sin(g)),t:performance.now()};
+  kantel();
+});
+let vrij=false;
+function kantel(){
+  if(!R||R.fase!=='speel')return;
+  const z=sensor.z;
+  if(Math.abs(z)<.35)vrij=true;
+  else if(vrij&&Math.abs(z)>.62&&!R.bezig){vrij=false;antwoord(z<0)}
+}
+// toestemming binnen een claude.ai-pagina
+let perms=null;window.claude?.use?.('permissions').then(p=>perms=p).catch(()=>{});
+async function vraagSensor(){
+  try{
+    if(perms){const s=await perms.state('motion');if(s!=='granted'&&s!=='unavailable'&&s!=='denied'){zet('open',stapel.id);await perms.request(['motion'])}}
+  }catch{}
+  try{const D=window.DeviceOrientationEvent;if(D?.requestPermission)await D.requestPermission()}catch{}
+  for(let i=0;i<10&&!sensor;i++)await wacht(100);
+  return !!sensor&&performance.now()-sensor.t<2000;
+}
+// camera
+let stroom=null,rec=null,brok=[],film=null;
+async function startCamera(){
+  stroom=null;if(!O.film)return'';
+  const v={facingMode:'user',width:{ideal:1280}};
+  try{stroom=await navigator.mediaDevices.getUserMedia({video:v,audio:true})}
+  catch{try{stroom=await navigator.mediaDevices.getUserMedia({video:v})}catch{return'De camera is hier niet beschikbaar. We spelen zonder video.'}}
+  return'';
+}
+function neemOp(){
+  if(!stroom||!window.MediaRecorder)return;
+  try{brok=[];rec=new MediaRecorder(stroom);rec.ondataavailable=e=>e.data.size&&brok.push(e.data);rec.start(1000);$('rec').hidden=false}catch{rec=null}
+}
+function stopOp(){
+  return new Promise(r=>{
+    const klaar=()=>{stroom?.getTracks().forEach(t=>t.stop());stroom=null;$('rec').hidden=true;r(brok.length?new Blob(brok,{type:brok[0].type||'video/webm'}):null);brok=[];rec=null};
+    if(rec&&rec.state!=='inactive'){rec.onstop=klaar;rec.stop()}else klaar();
+  });
+}
+
+function pas(t){ // tekst zo groot mogelijk
+  const w=$('woord');w.textContent=t;let a=18,b=Math.min(260,w.clientHeight);
+  while(b-a>2){const m=(a+b)/2;w.style.fontSize=m+'px';w.scrollWidth<=w.clientWidth&&w.scrollHeight<=w.clientHeight?a=m:b=m}
+  w.style.fontSize=a+'px';
+}
+function richt(){$('spel').classList.toggle('draai',innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches);if(R)pas($('woord').textContent)}
+addEventListener('resize',()=>{if(R)richt()});
+
+function trek(){ // geen herhaling tot de stapel op is
+  let gezien=new Set(lees('gezien.'+stapel.id,[]));
+  let over=stapel.woorden.filter(w=>!gezien.has(w));
+  if(!over.length){const nu=new Set(R.log.map(l=>l.w));over=stapel.woorden.filter(w=>!nu.has(w));if(!over.length)over=stapel.woorden;gezien=new Set()}
+  const w=over[Math.random()*over.length|0];gezien.add(w);zet('gezien.'+stapel.id,[...gezien]);return w;
+}
+let slot=null;const wakker=async()=>{try{slot=await navigator.wakeLock.request('screen')}catch{}};
+$('start').onclick=async()=>{
+  if(R)return;
+  $('start').disabled=true;$('sMeld').textContent='Even klaarzetten...';
+  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const kan=await vraagSensor(),m=await startCamera();
+  zet('open',null);$('start').disabled=false;
+  if(!$('dStart').open){stroom?.getTracks().forEach(t=>t.stop());return}
+  if(m){$('sMeld').textContent=m;await wacht(1800)}
+  $('dStart').close();ronde(kan);
+};
+async function ronde(kan){
+  const r=R={fase:'klaar',log:[],kan,bezig:false};
+  film&&URL.revokeObjectURL(film.url);film=null;
+  const S=$('spel');S.hidden=false;S.className='';S.style.setProperty('--c',stapel.kleur);$('uit').hidden=true;
+  $('tPas').hidden=$('tGoed').hidden=true;$('tijd').textContent='';$('balk').style.transform='';$('stop').textContent='Stop';
+  richt();wakker();
+  if(kan){
+    pas('Hou me dwars tegen je voorhoofd');let recht=0;
+    while(R===r&&recht<8){await wacht(100);recht=Math.abs(sensor.z)<.35&&sensor.dwars>.7?recht+1:0}
+  }
+  for(const n of[3,2,1]){if(R!==r)return;pas(String(n));piep(440);await wacht(800)}
+  if(R!==r)return;
+  piep(880,.3);neemOp();r.begin=performance.now();r.eind=r.begin+O.tijd*1000;r.fase='speel';vrij=false;
+  $('tPas').hidden=$('tGoed').hidden=kan;
+  r.woord=trek();pas(r.woord);r.sec=O.tijd;tik();
+}
+function tik(){
+  const r=R;if(!r||r.fase!=='speel')return;
+  const over=Math.max(0,r.eind-performance.now()),s=Math.ceil(over/1000);
+  $('balk').style.transform=`scaleX(${over/O.tijd/1000})`;
+  if(s!==r.sec){r.sec=s;if(s<=5&&s)piep(660,.08)}
+  $('tijd').textContent=s;
+  if(!over)return einde();
+  r.timer=setTimeout(tik,100);
+}
+let weg=0;document.addEventListener('visibilitychange',()=>{if(!R||R.fase!=='speel')return;
+  if(document.hidden){weg=performance.now();clearTimeout(R.timer)}else if(weg){R.eind+=performance.now()-weg;weg=0;wakker();tik()}});
+async function antwoord(goed){
+  const r=R;if(!r||r.fase!=='speel'||r.bezig)return;
+  r.bezig=true;r.log.push({w:r.woord,ok:goed,t:(performance.now()-r.begin)/1000});
+  $('spel').className=($('spel').classList.contains('draai')?'draai ':'')+(goed?'goed':'pas');pas(goed?'Goed!':'Pas');
+  goed?(piep(660),piep(990,.2,.1)):piep(200,.25,0,'sawtooth');tril(goed?80:[40,60,40]);
+  await wacht(650);if(R!==r||r.fase!=='speel')return;
+  $('spel').classList.remove('goed','pas');r.woord=trek();pas(r.woord);r.bezig=false;
+}
+$('tGoed').onclick=()=>antwoord(true);$('tPas').onclick=()=>antwoord(false);
+addEventListener('keydown',e=>{if(!R)return;if(['ArrowDown','ArrowRight'].includes(e.key)){e.preventDefault();antwoord(true)}if(['ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();antwoord(false)}});
+let stopT=0;
+$('stop').onclick=()=>{if(Date.now()-stopT>2500){stopT=Date.now();$('stop').textContent='Zeker?';setTimeout(()=>$('stop').textContent='Stop',2500);return}
+  stopT=0;if(R.fase==='speel')einde();else{R=null;stopOp();sluit()}};
+function sluit(){$('spel').hidden=true;slot?.release?.().catch(()=>{});slot=null}
+let L=[];
+async function einde(){
+  const r=R;r.fase='einde';clearTimeout(r.timer);
+  if(!r.bezig)r.log.push({w:r.woord,ok:false,t:(performance.now()-r.begin)/1000});
+  L=r.log;$('spel').classList.remove('goed','pas');$('tPas').hidden=$('tGoed').hidden=true;
+  pas('Tijd!');piep(330,.6,0,'square');tril(400);
+  const b=await stopOp();await wacht(1300);
+  R=null;sluit();
+  if(b)film={blob:b,url:URL.createObjectURL(b)};
+  $('vid').hidden=!film;if(film)$('film').src=film.url;$('ond').textContent='';$('vMeld').textContent='';
+  $('uit').hidden=false;$('uit').scrollTop=0;uitslag();
+}
+function uitslag(){
+  const n=L.filter(l=>l.ok).length;
+  $('score').textContent=n;
+  $('uTitel').textContent=n===1?'woord geraden':'woorden geraden';
+  $('uSub').textContent=(O.teams?team(T.beurt)+', ':'')+stapel.naam;
+  $('lijst').innerHTML=L.map((l,i)=>`<li><button data-i="${i}" class="${l.ok?'':'n'}"><span>${esc(l.w)}</span><i>${l.ok?'Goed':'Niet'}</i></button></li>`).join('');
+  const p=T.punten.map((x,i)=>x+(i===T.beurt?n:0)),m=Math.max(1,...p.slice(0,O.teams));
+  $('stand').innerHTML=O.teams?'<h2 style="margin:0">Tussenstand</h2>'+p.slice(0,O.teams).map((x,i)=>`<div><b>${esc(team(i))}</b><span style="width:${x/m*100}%"></span><b>${x}</b></div>`).join(''):'';
+}
+$('lijst').onclick=e=>{const b=e.target.closest('button');if(b){const l=L[b.dataset.i];l.ok=!l.ok;uitslag()}};
+function boek(){
+  if(O.teams){T.punten[T.beurt]+=L.filter(l=>l.ok).length;T.beurt=(T.beurt+1)%O.teams;zet('teams',T)}
+  L=[];$('film').pause();$('film').removeAttribute('src');$('uit').hidden=true;opties();
+}
+$('nog').onclick=()=>{boek();openStapel(stapel.id)};$('ander').onclick=()=>{boek();scrollTo(0,0)};
+$('film').ontimeupdate=()=>{const t=$('film').currentTime,l=L.find(x=>x.t+.6>t);$('ond').textContent=l?l.w+(t>=l.t?(l.ok?': goed!':': pas'):''):''};
+$('bewaar').onclick=async()=>{
+  const naam='kantelkop.'+(film.blob.type.includes('mp4')?'mp4':'webm'),f=new File([film.blob],naam,{type:film.blob.type});
+  try{
+    if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:naam,data:film.blob})}
+    else if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=film.url;a.download=naam;a.click()}
+  }catch(e){if(e?.name!=='AbortError')$('vMeld').textContent='Bewaren lukt hier niet.'}
+};
+tekenStapels();opties();
+const open=lees('open',null);if(open){zet('open',null);openStapel(open);$('sMeld').textContent='Kantelen staat aan. Tik op Start.'}
+if('serviceWorker'in navigator&&window===top&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
