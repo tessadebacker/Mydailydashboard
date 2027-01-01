@@ -13,3 +13,8 @@ Statische PWA voor GitHub Pages. Installeren en koppelen: zie **[SETUP.md](SETUP
 
 **Na een wijziging:** voer `./bump-version.sh` uit voor je commit. Zo halen telefoons meteen de
 nieuwe versie op in plaats van een oude kopie uit hun cache. Welke versie je ziet, staat onderaan in de app.
+
+## Kantelkop
+
+Partyspel in `kantelkop/`: woorden raden met de telefoon op je voorhoofd. Staat los van het dashboard,
+op `/kantelkop/` van dezelfde site. Woorden aanpassen doe je in `kantelkop/woorden.js`.
